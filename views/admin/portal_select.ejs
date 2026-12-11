@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= t('অফিসিয়াল সাইন-ইন — অ্যাডমিন ও বিএলও পোর্টাল', 'Official Sign-In — Admin & BLO Portal') %></title>
+  <meta name="description" content="Choose between Admin Login and BLO (Booth Level Officer) Login for the Election Commission Digital Voting Control System.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background-color: #061815;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .page-backdrop { position: fixed; inset: 0; z-index: -3; background: linear-gradient(135deg, #061c17 0%, #0d2a2e 50%, #0b1629 100%); }
+    .page-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
+    .page-scrim { position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(10, 18, 16, 0.16) 0%, rgba(10, 18, 22, 0.06) 46%, rgba(8, 14, 20, 0.24) 100%); }
+    .tricolor-bar { height: 4px; width: 100%; background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%); flex-shrink: 0; }
+
+    .top-nav { width: 100%; max-width: 1160px; margin: 0 auto; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: #ffffff; text-decoration: none; font-family: 'Hind Siliguri', 'Playfair Display', Georgia, serif; font-size: 19px; font-weight: 700; white-space: nowrap; flex-shrink: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
+    .brand img { width: 40px; height: 40px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .lang-switch { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 9px; background: rgba(10, 26, 24, 0.62); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px); }
+    .lang-btn { padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; color: #cbd5e1; text-decoration: none; white-space: nowrap; }
+    .lang-btn:hover { color: #ffffff; }
+    .lang-btn.active { background: #ffffff; color: #0f172a; }
+    .btn-home { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.24); color: #f8fafc; background: rgba(10, 26, 24, 0.48); backdrop-filter: blur(8px); white-space: nowrap; }
+    .btn-home:hover { background: rgba(255, 255, 255, 0.16); }
+    @media (max-width: 680px) { .top-nav { padding: 14px 16px; } .brand { font-size: 15.5px; } .brand img { width: 32px; height: 32px; } .btn-home { display: none; } }
+
+    .selector-main { flex: 1; width: 100%; max-width: 1260px; margin: 0 auto; padding: 12px 26px 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .hero-block { text-align: center; max-width: 660px; margin: 0 auto; padding: 14px 24px; border-radius: 16px; background: rgba(10, 22, 20, 0.56); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26); }
+    .hero-kicker { font-size: 12px; font-weight: 700; color: #fde68a; margin: 0 0 6px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92); }
+    .hero-title { font-family: 'Hind Siliguri', 'Playfair Display', Georgia, serif; font-size: clamp(1.55rem, 2.7vw, 2.25rem); font-weight: 700; line-height: 1.2; margin: 0 0 8px; color: #ffffff; text-wrap: balance; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9); }
+    .hero-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: #f8fafc; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+
+    .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 390px)); justify-content: space-between; gap: 36px; align-items: stretch; margin-top: auto; }
+    @media (max-width: 860px) { .role-grid { grid-template-columns: 1fr; justify-content: stretch; max-width: 480px; width: 100%; margin: 0 auto; gap: 20px; } }
+
+    .role-card { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #0f172a; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.84); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 44px rgba(2, 12, 10, 0.32); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .role-card:hover { transform: translateY(-4px); }
+    .card-top-bar { height: 4px; width: 100%; }
+    .bar-admin { background: linear-gradient(90deg, #047857, #0f766e); }
+    .bar-blo { background: linear-gradient(90deg, #d97706, #b45309); }
+    .card-inner { padding: 22px 22px 20px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+    .role-kicker { font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 12px; }
+    .role-icon { width: 46px; height: 46px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .icon-admin { background: rgba(236, 253, 245, 0.92); color: #047857; }
+    .icon-blo { background: rgba(255, 251, 235, 0.92); color: #b45309; }
+    .role-card h2 { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; font-size: 21px; font-weight: 700; color: #0f172a; margin: 0 0 3px; }
+    .role-en { font-size: 13px; font-weight: 700; color: #334155; margin: 0 0 10px; }
+    .role-desc { font-size: 13.5px; line-height: 1.55; color: #1e293b; margin: 0 0 14px; }
+    .role-points { list-style: none; margin: 0 0 18px; padding: 12px 0 0; border-top: 1px solid rgba(148, 163, 184, 0.45); font-size: 12.8px; color: #334155; line-height: 1.65; }
+    .role-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px 22px; border-radius: 9px; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .cta-admin { background: #065f46; color: #ffffff; }
+    .cta-admin:hover { background: #047857; }
+    .cta-blo { background: #b45309; color: #ffffff; }
+    .cta-blo:hover { background: #92400e; }
+    .footer-note { text-align: center; padding: 16px 24px; font-size: 12px; color: #cbd5e1; background: rgba(5, 16, 14, 0.72); border-top: 1px solid rgba(226, 232, 240, 0.14); }
+  </style>
+</head>
+<body>
+  <div class="page-backdrop" aria-hidden="true">
+    <img src="/src/assets/images/cartoon_role_portal_bg_1796537616371.jpg" alt="" referrerpolicy="no-referrer">
+  </div>
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="tricolor-bar"></div>
+
+  <header class="top-nav">
+    <a href="/" class="brand">
+      <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+      <span><%= t('ভারতের নির্বাচন কমিশন', 'Election Commission of India') %></span>
+    </a>
+
+    <div class="header-right">
+      <%- include('../partials/lang_toggle') %>
+      <a href="/" class="btn-home">&larr; <%= t('মূল পোর্টাল', 'Home') %></a>
+    </div>
+  </header>
+
+  <main class="selector-main">
+    <section class="hero-block">
+      <p class="hero-kicker"><%= t('ভারতের নির্বাচন কমিশন · ' + electionTitle, 'Election Commission of India · ' + electionTitle) %></p>
+      <h1 class="hero-title"><%= t('অফিসিয়াল সাইন-ইন পোর্টাল', 'Official Sign-In Portal') %></h1>
+      <p class="hero-desc">
+        <%= t(
+          'অনুগ্রহ করে আপনার পদবি ও দায়িত্ব অনুযায়ী নিচের দুটি অপশনের মধ্য থেকে সঠিক লগইন পোর্টালটি নির্বাচন করুন।',
+          'Please select the appropriate official portal below based on your Election Commission role.'
+        ) %>
+      </p>
+    </section>
+
+    <section class="role-grid" aria-label="<%= t('অফিসিয়াল লগইন অপশনসমূহ', 'Official Login Options') %>">
+      <article class="role-card">
+        <div class="card-top-bar bar-admin"></div>
+        <div class="card-inner">
+          <div>
+            <div class="role-kicker"><%= t('০১ · কেন্দ্রীয় নির্বাচন প্রশাসন', '01 · Central Election Administration') %></div>
+            <div class="role-icon icon-admin" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h2><%= t('অ্যাডমিন লগইন', 'Admin Login') %></h2>
+            <div class="role-en"><%= t('সুপার অ্যাডমিন / ইআরও / অডিটর', 'Super Admin / ERO / Auditor') %></div>
+            <p class="role-desc">
+              <%= t(
+                'নির্বাচন কমিশনের অ্যাডমিন ও ERO কর্মকর্তাদের জন্য নির্বাচন পরিচালনা, চূড়ান্ত EPIC অনুমোদন, ব্লকচেইন লেজার ও এনক্রিপ্টেড ভোট গণনা প্যানেল।',
+                'Control panel for Administrators and ERO officials to manage polling schedules, final EPIC approvals, blockchain ledger, and encrypted tallying.'
+              ) %>
+            </p>
+            <ul class="role-points">
+              <li><%= t('01. নির্বাচন সময়সূচি, প্রার্থী ও ব্যালট নিয়ন্ত্রণ', '01. Election scheduling, candidates & ballot controls') %></li>
+              <li><%= t('02. ERO চূড়ান্ত অনুমোদন ও EPIC জেনারেট', '02. ERO final approval & official EPIC generation') %></li>
+              <li><%= t('03. এনক্রিপ্টেড ভল্ট, ট্যালি ও অডিট লগ', '03. Encrypted ballot vault, tally & audit logs') %></li>
+            </ul>
+          </div>
+          <a href="/admin/login" class="role-cta cta-admin">
+            <span><%= t('অ্যাডমিন লগইন করুন', 'Continue to Admin Login') %></span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="role-card">
+        <div class="card-top-bar bar-blo"></div>
+        <div class="card-inner">
+          <div>
+            <div class="role-kicker"><%= t('০২ · বুথ লেভেল অফিসার পোর্টাল', '02 · Booth Level Officer Portal') %></div>
+            <div class="role-icon icon-blo" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1"/>
+                <path d="M9 14l2 2 4-4"/>
+              </svg>
+            </div>
+            <h2><%= t('বিএলও লগইন', 'BLO Login') %></h2>
+            <div class="role-en"><%= t('বুথ লেভেল অফিসার (ফিল্ড KYC)', 'Booth Level Officer (Field KYC)') %></div>
+            <p class="role-desc">
+              <%= t(
+                'বুথ লেভেল অফিসারদের (BLO) জন্য নতুন ভোটার Form 6 আবেদন যাচাই, নথিপত্র পরিদর্শন এবং ERO অনুমোদনের জন্য ফরোয়ার্ড করার ডেডিকেটেড পোর্টাল।',
+                'Dedicated field verification portal for Booth Level Officers (BLO) to inspect Form 6 applications, verify documents, and forward to ERO.'
+              ) %>
+            </p>
+            <ul class="role-points">
+              <li><%= t('01. নতুন Form 6 ভোটার আবেদন তালিকা', '01. Pending Form 6 new voter applications') %></li>
+              <li><%= t('02. জন্ম ও ঠিকানার নথি (KYC) পরিদর্শন', '02. Inspect DOB & residential address proofs') %></li>
+              <li><%= t('03. ফিল্ড ভেরিফিকেশন ও ERO ফরোয়ার্ডিং', '03. Stage 1 field verification & ERO forwarding') %></li>
+            </ul>
+          </div>
+          <a href="/blo/login" class="role-cta cta-blo">
+            <span><%= t('বিএলও লগইন করুন', 'Continue to BLO Login') %></span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <%= t('ভারতের নির্বাচন কমিশন — অ্যাডমিন ও বিএলও সাইন-ইন গেটওয়ে © ২০২৬', 'Election Commission of India — Official Admin & BLO Access Gateway © 2026') %>
+  </footer>
+</body>
+</html>

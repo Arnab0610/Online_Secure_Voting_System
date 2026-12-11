@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title><%= t('ইভিএম ব্যালট পেপার — ভারতের নির্বাচন কমিশন', 'EVM Ballot Paper — Election Commission of India') %></title>
+  <meta name="description" content="Official ECI Digital EVM Electronic Ballot Paper with AES-256-CBC End-to-End Encryption.">
+  <meta property="og:title" content="ECI Digital EVM — Ballot Paper">
+  <meta property="og:description" content="Secure Electronic Voting Machine Ballot Paper for Verified Voters.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .evm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: #090d16;
+      pointer-events: none;
+    }
+    .evm-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .evm-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.18) 0%, rgba(9, 13, 22, 0.10) 50%, rgba(9, 13, 22, 0.24) 100%);
+      pointer-events: none;
+    }
+
+    .evm-wrapper {
+      width: 100%;
+      max-width: 840px;
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+    }
+
+    .tricolor-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%);
+    }
+
+    .evm-header {
+      background: linear-gradient(105deg, #0b4fa8 0%, #0369a1 100%);
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .evm-header-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+    .evm-header-left img {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .evm-header-text {
+      min-width: 0;
+    }
+    .evm-header h1 {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+      line-height: 1.25;
+      color: #ffffff;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .evm-header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #dbeafe;
+      word-break: break-word;
+    }
+    .evm-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .lang-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lang-btn:hover { color: #ffffff; }
+    .lang-btn.active { background: #ffffff; color: #0f172a; }
+
+    .timer-box {
+      background: #dc2626;
+      color: #ffffff;
+      min-height: 42px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
+    }
+
+    .voter-strip {
+      background: #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #334155;
+    }
+    .voter-photo {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #38bdf8;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .voter-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .voter-name-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 4px;
+    }
+    .voter-meta h2 {
+      margin: 0;
+      color: #38bdf8;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .voter-epic {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fde68a;
+      word-break: break-all;
+    }
+    .voter-meta p {
+      margin: 3px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+    .voter-verified-text {
+      color: #34d399;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .evm-body {
+      padding: 22px 24px;
+    }
+    .ballot-title {
+      text-align: center;
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .error-banner {
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .error-banner.show { display: block; }
+
+    .ballot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .evm-row {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid #cbd5e1;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease;
+    }
+    .evm-row:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+    }
+
+    .evm-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .serial-no {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .cand-photo {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+      background: #f8fafc;
+    }
+    .cand-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .cand-info h3 {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      line-height: 1.3;
+      color: #0f172a;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .cand-info p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #475569;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .party-symbol {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      padding: 5px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .evm-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .led-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .led-label {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .evm-led {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #94a3b8;
+      flex-shrink: 0;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .evm-led.lit {
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444;
+      border-color: #fca5a5;
+    }
+    .evm-btn {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      min-height: 46px;
+      min-width: 120px;
+      padding: 11px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.35);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .evm-btn:hover { background: #1e40af; }
+    .evm-btn:active { transform: scale(0.98); }
+    .evm-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .evm-btn:disabled { background: #64748b; cursor: not-allowed; transform: none; }
+
+    .evm-footer {
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .logout-form { margin: 0; }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: #1e293b; color: #ffffff; }
+
+    /* Accessible Confirmation Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-box h3 { margin: 0 0 8px; color: #0b4fa8; font-size: 20px; font-weight: 700; }
+    .modal-sub { margin: 6px 0; color: #475569; font-size: 14px; line-height: 1.5; }
+    .modal-cand-name {
+      font-size: 21px;
+      font-weight: 700;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 14px 0;
+      word-break: break-word;
+    }
+    .modal-warn { margin: 0; font-size: 12.5px; line-height: 1.5; color: #b91c1c; }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+    .btn-confirm, .btn-cancel {
+      min-height: 46px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .btn-confirm { background: #16a34a; color: #ffffff; }
+    .btn-confirm:hover { background: #15803d; }
+    .btn-confirm:disabled { background: #64748b; cursor: not-allowed; }
+    .btn-cancel { background: #e2e8f0; color: #1e293b; }
+    .btn-cancel:hover { background: #cbd5e1; }
+
+    /* Tablet & Mobile Responsive Breakpoints */
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .evm-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        gap: 12px;
+      }
+      .evm-header-right {
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+      }
+      .voter-strip {
+        padding: 14px 16px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .voter-photo { width: 52px; height: 52px; }
+      .voter-verified-text {
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid #334155;
+      }
+      .evm-body { padding: 16px; }
+      .evm-footer { padding: 14px 16px; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; background: #111827; }
+      .evm-wrapper {
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .evm-body { flex: 1; padding: 14px; }
+      .evm-header-left img { width: 34px; height: 34px; }
+      .lang-btn { min-height: 40px; padding: 8px 13px; font-size: 13px; }
+      .timer-box { min-height: 40px; padding: 6px 13px; font-size: 16px; }
+
+      .ballot-title {
+        font-size: 13.5px;
+        text-align: left;
+        margin-bottom: 14px;
+      }
+
+      .evm-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+        gap: 12px;
+      }
+      .evm-left {
+        gap: 10px;
+        align-items: center;
+      }
+      .serial-no {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        border-radius: 7px;
+      }
+      .cand-photo { width: 46px; height: 46px; border-radius: 8px; }
+      .party-symbol { width: 44px; height: 44px; border-radius: 8px; }
+      .cand-info h3 { font-size: 16px; }
+      .cand-info p { font-size: 12.5px; }
+
+      .evm-right {
+        width: 100%;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .led-label { display: inline; }
+      .evm-btn {
+        flex: 1;
+        max-width: 210px;
+        min-height: 48px;
+        padding: 12px 18px;
+        font-size: 15.5px;
+      }
+
+      .evm-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 12px;
+        padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .logout-form, .logout-btn { width: 100%; min-height: 44px; }
+    }
+
+    @media (max-width: 420px) {
+      .modal-box { padding: 22px 18px; }
+      .modal-actions { flex-direction: column-reverse; }
+      .btn-confirm, .btn-cancel { width: 100%; min-height: 48px; }
+      .evm-btn { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="evm-backdrop" aria-hidden="true">
+    <img src="/src/assets/images/cartoon_evm_booth_bg_1796537618944.jpg" alt="" referrerpolicy="no-referrer">
+  </div>
+  <div class="evm-scrim" aria-hidden="true"></div>
+  <div class="evm-wrapper">
+    <div class="tricolor-bar" aria-hidden="true"></div>
+
+    <header class="evm-header">
+      <div class="evm-header-left">
+        <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+        <div class="evm-header-text">
+          <h1><%= t('ইলেকট্রনিক ভোটিং মেশিন (ECI Digital EVM)', 'Electronic Voting Machine (ECI Digital EVM)') %></h1>
+          <p><%= t('নির্বাচন:', 'Election:') %> <strong><%= activeElection.title %></strong> &middot; <%= t('কেন্দ্র:', 'Constituency:') %> <strong><%= constituency %></strong></p>
+        </div>
+      </div>
+      <div class="evm-header-right">
+        <%- include('partials/lang_toggle') %>
+        <div class="timer-box" id="evmTimer" aria-label="<%= t('অবশিষ্ট সময়', 'Remaining session time') %>">05:00</div>
+      </div>
+    </header>
+
+    <section class="voter-strip" aria-label="<%= t('ভোটারের পরিচয়', 'Authenticated Voter Details') %>">
+      <img src="/images/<%= voter.photo || 'avatar-default.svg' %>" alt="<%= voter.firstname %> <%= voter.lastname %>" class="voter-photo" referrerpolicy="no-referrer">
+      <div class="voter-meta">
+        <div class="voter-name-row">
+          <h2><%= voter.firstname %> <%= voter.lastname %></h2>
+          <span class="voter-epic"><%= voter.voters_id %></span>
+        </div>
+        <p>
+          <strong><%= t('নির্বাচনী কেন্দ্র:', 'Constituency:') %></strong> <%= constituency %>
+          <% if (voter.relative_name) { %> &middot; <strong><%= voter.relative_type || 'Guardian' %>:</strong> <%= voter.relative_name %> <% } %>
+        </p>
+        <p>
+          <strong><%= t('ঠিকানা:', 'Address:') %></strong>
+          <%= Array.from(new Set([voter.house_no, voter.street, voter.city, voter.district, voter.pincode].filter(Boolean))).join(', ') || 'West Bengal, India' %>
+        </p>
+      </div>
+      <div class="voter-verified-text">✓ <%= t('OTP ও KYC ভেরিফাইড', 'OTP & KYC Verified') %></div>
+    </section>
+
+    <main class="evm-body">
+      <p class="ballot-title">
+        <%= t('আপনার পছন্দের প্রার্থীর নামের পাশে থাকা নীল রঙের "ভোট দিন" বোতামে চাপুন।', 'Tap the blue "Vote" button next to your chosen candidate to cast your encrypted ballot.') %>
+      </p>
+
+      <div id="voteErrorBanner" class="error-banner" role="alert"></div>
+
+      <div class="ballot-list">
+        <% candidates.forEach(function(cand, idx) { %>
+          <article class="evm-row" data-candidate-row="<%= cand.id %>">
+            <div class="evm-left">
+              <div class="serial-no" aria-label="<%= t('ক্রমিক নম্বর ' + (idx + 1), 'Serial ' + (idx + 1)) %>"><%= idx + 1 %></div>
+              <img src="/images/<%= cand.photo || 'avatar-default.svg' %>" alt="<%= cand.firstname %> <%= cand.lastname %>" class="cand-photo" referrerpolicy="no-referrer">
+              <div class="cand-info">
+                <h3><%= cand.firstname %> <%= cand.lastname %></h3>
+                <p><%= cand.platform %></p>
+              </div>
+              <img src="/images/<%= cand.symbol || 'symbol-nota.svg' %>" alt="<%= cand.platform %>" class="party-symbol" referrerpolicy="no-referrer">
+            </div>
+            <div class="evm-right">
+              <div class="led-wrap">
+                <div class="evm-led" id="led-<%= cand.id %>" aria-hidden="true"></div>
+                <span class="led-label"><%= t('ইভিএম ইন্ডিকেটর', 'EVM LED') %></span>
+              </div>
+              <button
+                type="button"
+                class="evm-btn"
+                data-vote-id="<%= cand.id %>"
+                data-vote-name="<%= cand.firstname %> <%= cand.lastname %>">
+                <%= t('ভোট দিন', 'Vote') %>
+              </button>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </main>
+
+    <footer class="evm-footer">
+      <span><%= t('AES-256-CBC এনক্রিপ্টেড ব্যালট · SHA-256 অপরিবর্তনীয় রসিদ', 'AES-256-CBC End-to-End Encrypted Ballot · SHA-256 Immutable Receipt') %></span>
+      <form method="POST" action="/voter/logout" class="logout-form">
+        <button type="submit" class="logout-btn"><%= t('সেশন বাতিল করুন', 'Cancel Session') %></button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Accessible Vote Confirmation Modal -->
+  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 id="confirmTitle"><%= t('ভোট নিশ্চিত করুন', 'Confirm Ballot') %></h3>
+      <p class="modal-sub"><%= t('আপনি কি নিশ্চিত যে আপনি এই প্রার্থীকে ভোট দিতে চান?', 'Are you sure you want to cast your vote for this candidate?') %></p>
+      <div class="modal-cand-name" id="modalCandName"></div>
+      <p class="modal-warn"><%= t('একবার ভোট নিশ্চিত করলে এটি এনক্রিপ্টেড ব্লকে স্থায়ীভাবে রেকর্ড হয়ে যাবে।', 'Once confirmed, your vote will be permanently recorded as an encrypted block.') %></p>
+      <div class="modal-actions">
+        <button type="button" id="cancelVoteBtn" class="btn-cancel"><%= t('না, বাতিল করুন', 'Cancel') %></button>
+        <button type="button" id="confirmVoteBtn" class="btn-confirm"><%= t('হ্যাঁ, ভোট নিশ্চিত করুন', 'Yes, Confirm Vote') %></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var lang = '<%= lang %>';
+      var selectedCandidateId = null;
+      var timeLeft = 300;
+      var timerEl = document.getElementById('evmTimer');
+      var errorBanner = document.getElementById('voteErrorBanner');
+      var modal = document.getElementById('confirmModal');
+      var modalCandName = document.getElementById('modalCandName');
+      var confirmBtn = document.getElementById('confirmVoteBtn');
+      var cancelBtn = document.getElementById('cancelVoteBtn');
+      var defaultConfirmLabel = lang === 'en' ? 'Yes, Confirm Vote' : 'হ্যাঁ, ভোট নিশ্চিত করুন';
+      var encryptingLabel = lang === 'en' ? 'Encrypting...' : 'এনক্রিপ্ট হচ্ছে...';
+
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.classList.add('show');
+        errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        selectedCandidateId = null;
+      }
+
+      function playEvmBeep() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(850, ctx.currentTime);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(function() { osc.stop(); ctx.close(); }, 600);
+        } catch (_e) {
+          // Ignore audio autoplay restriction in headless browsers
+        }
+      }
+
+      setInterval(function() {
+        if (timeLeft <= 0) {
+          window.location.href = '/voter/login';
+          return;
+        }
+        timeLeft--;
+        var m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        var s = String(timeLeft % 60).padStart(2, '0');
+        timerEl.textContent = m + ':' + s;
+      }, 1000);
+
+      document.querySelectorAll('[data-vote-id]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          selectedCandidateId = Number(btn.getAttribute('data-vote-id'));
+          modalCandName.textContent = btn.getAttribute('data-vote-name') || '';
+          modal.classList.add('open');
+          confirmBtn.focus();
+        });
+      });
+
+      cancelBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal && !confirmBtn.disabled) closeModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('open') && !confirmBtn.disabled) {
+          closeModal();
+        }
+      });
+
+      confirmBtn.addEventListener('click', function() {
+        if (!selectedCandidateId) return;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = encryptingLabel;
+        var led = document.getElementById('led-' + selectedCandidateId);
+        if (led) led.classList.add('lit');
+        playEvmBeep();
+
+        fetch('/submit-vote', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ candidate_id: selectedCandidateId })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.status === 'success') {
+            window.location.href = '/vote-success';
+          } else {
+            closeModal();
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = defaultConfirmLabel;
+            showError(data.message || (lang === 'en' ? 'Failed to record vote.' : 'ভোট সংরক্ষণে ত্রুটি হয়েছে।'));
+          }
+        })
+        .catch(function() {
+          closeModal();
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = defaultConfirmLabel;
+          showError(lang === 'en' ? 'Unable to reach the voting server.' : 'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

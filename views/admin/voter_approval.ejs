@@ -1,0 +1,80 @@
+<%- include('partials/header', { pageTitle: 'Voter Verification & KYC' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'voter_approval' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Voter Verification &amp; KYC <small>Approve, Revoke, or Remove Voter Access</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Verification &amp; KYC</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Registered Voters KYC Control</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>EPIC / Voter ID</th>
+              <th>Full Name</th>
+              <th>Constituency</th>
+              <th>Phone</th>
+              <th>KYC Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% voters.forEach(function(v) { %>
+              <tr>
+                <td><img src="/images/<%= v.photo || 'avatar-default.svg' %>" alt="Voter" class="avatar-sm"></td>
+                <td><code><%= v.voters_id %></code></td>
+                <td><strong><%= v.firstname %> <%= v.lastname %></strong></td>
+                <td><%= v.constituency %></td>
+                <td><%= v.phone %></td>
+                <td>
+                  <% if (v.is_verified) { %>
+                    <span class="label label-success">VERIFIED</span>
+                  <% } else { %>
+                    <span class="label label-warning">UNVERIFIED</span>
+                  <% } %>
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <% if (!v.is_verified) { %>
+                      <form method="POST" action="/admin/voter-verify-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= v.id %>">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-xs btn-success">Approve KYC</button>
+                      </form>
+                    <% } else { %>
+                      <form method="POST" action="/admin/voter-verify-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= v.id %>">
+                        <input type="hidden" name="action" value="revoke">
+                        <button type="submit" class="btn btn-xs btn-warning">Revoke</button>
+                      </form>
+                    <% } %>
+                    <form method="POST" action="/admin/voter-verify-action" class="inline-form">
+                      <input type="hidden" name="id" value="<%= v.id %>">
+                      <input type="hidden" name="action" value="delete">
+                      <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

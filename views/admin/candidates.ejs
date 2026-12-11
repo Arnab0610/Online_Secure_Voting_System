@@ -1,0 +1,188 @@
+<%- include('partials/header', { pageTitle: 'Candidates List' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'candidates' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Candidates List <small>Nominees, Symbols &amp; Constituencies</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Candidates</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Registered Candidates (<%= candidates.length %>)</h3>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="addCandModal">+ Add Candidate</button>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Photo</th>
+              <th>Symbol</th>
+              <th>Full Name</th>
+              <th>Constituency</th>
+              <th>Platform</th>
+              <th>Tools</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% candidates.forEach(function(c) { %>
+              <tr>
+                <td><%= positionMap[c.position_id] || 'General' %></td>
+                <td><img src="/images/<%= c.photo || 'avatar-default.svg' %>" alt="<%= c.firstname %>" class="avatar-sq"></td>
+                <td><img src="/images/<%= c.symbol || 'symbol-nota.svg' %>" alt="Symbol" class="avatar-sq"></td>
+                <td><strong><%= c.firstname %> <%= c.lastname %></strong></td>
+                <td><span class="label label-info"><%= c.constituency %></span></td>
+                <td>
+                  <button type="button" class="btn btn-info btn-xs" data-open-modal="platModal-<%= c.id %>">View Platform</button>
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-success btn-xs" data-open-modal="editCand-<%= c.id %>">Edit</button>
+                    <% if (c.id !== 999) { %>
+                      <form method="POST" action="/admin/candidates-delete" class="inline-form">
+                        <input type="hidden" name="id" value="<%= c.id %>">
+                        <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Add Candidate Modal -->
+<div class="modal-backdrop-custom" id="addCandModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Add New Candidate</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <form method="POST" action="/admin/candidates-add">
+      <div class="modal-body-custom">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input name="firstname" type="text" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Last Name *</label>
+          <input name="lastname" type="text" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Position *</label>
+          <select name="position_id" class="form-control" required>
+            <% positions.forEach(function(p) { %>
+              <option value="<%= p.id %>"><%= p.description %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Constituency *</label>
+          <select name="constituency" class="form-control" required>
+            <% constituencies.forEach(function(cn) { %>
+              <option value="<%= cn %>"><%= cn %></option>
+            <% }); %>
+            <option value="ALL">ALL</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Party Symbol</label>
+          <select name="symbol" class="form-control">
+            <option value="symbol-lotus.svg">Lotus</option>
+            <option value="symbol-flower.svg">Twin Flowers</option>
+            <option value="symbol-star.svg">Star</option>
+            <option value="symbol-hand.svg">Hand</option>
+            <option value="symbol-nota.svg">NOTA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform / Manifesto *</label>
+          <textarea name="platform" rows="3" class="form-control" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Candidate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Platform & Edit Modals -->
+<% candidates.forEach(function(c) { %>
+  <div class="modal-backdrop-custom" id="platModal-<%= c.id %>" role="dialog" aria-modal="true">
+    <div class="modal-dialog-custom">
+      <div class="modal-header-custom">
+        <h4>Platform — <%= c.firstname %> <%= c.lastname %></h4>
+        <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body-custom">
+        <p style="margin:0; font-size:14.5px; line-height:1.6;"><%= c.platform %></p>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop-custom" id="editCand-<%= c.id %>" role="dialog" aria-modal="true">
+    <div class="modal-dialog-custom">
+      <div class="modal-header-custom">
+        <h4>Edit Candidate</h4>
+        <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form method="POST" action="/admin/candidates-edit">
+        <input type="hidden" name="id" value="<%= c.id %>">
+        <div class="modal-body-custom">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input name="firstname" type="text" class="form-control" value="<%= c.firstname %>" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input name="lastname" type="text" class="form-control" value="<%= c.lastname %>" required>
+          </div>
+          <div class="form-group">
+            <label>Position *</label>
+            <select name="position_id" class="form-control" required>
+              <% positions.forEach(function(p) { %>
+                <option value="<%= p.id %>" <%= p.id === c.position_id ? 'selected' : '' %>><%= p.description %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Constituency *</label>
+            <select name="constituency" class="form-control" required>
+              <% constituencies.forEach(function(cn) { %>
+                <option value="<%= cn %>" <%= cn === c.constituency ? 'selected' : '' %>><%= cn %></option>
+              <% }); %>
+              <option value="ALL" <%= c.constituency === 'ALL' ? 'selected' : '' %>>ALL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Platform *</label>
+            <textarea name="platform" rows="3" class="form-control" required><%= c.platform %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer-custom">
+          <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-success">Update Candidate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+<% }); %>
+
+<%- include('partials/footer') %>

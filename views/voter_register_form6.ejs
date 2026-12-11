@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= t('ফর্ম ৬ — নতুন ভোটার নিবন্ধন আবেদন | ভারতের নির্বাচন কমিশন', 'Form 6 — Application Form for New Voters | Election Commission of India') %></title>
+  <meta name="description" content="Official Form 6 new voter enrollment application (Sections A to L) with mandatory KYC document uploads, Aadhaar details, and Captcha verification.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: #eef3f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      font-size: 14px;
+      position: relative;
+    }
+    .form6-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: #eef3f9;
+      pointer-events: none;
+    }
+    .form6-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .form6-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(248, 250, 252, 0.22) 55%, rgba(241, 245, 249, 0.26) 100%);
+      pointer-events: none;
+    }
+
+    /* Official Voters' Service Portal Top Accessibility Strip */
+    .gov-utility-bar {
+      background: #4c1d95;
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 6px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gov-utility-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .gov-utility-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .font-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .font-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Main White Portal Header */
+    .portal-header {
+      background: #ffffff;
+      border-bottom: 1px solid #dbe4f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .portal-header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .brand-link img { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .lang-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-pill-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .nav-pill-btn.primary {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .nav-pill-btn.primary:hover { background: #1e40af; }
+
+    /* Mobile Quick Jump Bar */
+    .mobile-jump-bar {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid #dbe4f0;
+      padding: 8px 14px;
+      overflow-x: auto;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-jump-chip {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .mobile-jump-chip.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    /* Main 2-Column Layout matching voters.eci.gov.in/form6 */
+    .form6-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 22px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left Sticky Sidebar: Form Particulars */
+    .particulars-sidebar {
+      position: sticky;
+      top: 78px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .particulars-head {
+      background: #1e40af;
+      color: #ffffff;
+      padding: 13px 16px;
+    }
+    .particulars-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .particulars-head p {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: #dbeafe;
+      line-height: 1.35;
+    }
+    .particulars-nav {
+      list-style: none;
+      margin: 0;
+      padding: 6px 0;
+      max-height: calc(100vh - 280px);
+      overflow-y: auto;
+    }
+    .particulars-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .particulars-link:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .particulars-link.active {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-left-color: #1d4ed8;
+      font-weight: 700;
+    }
+    .sec-status-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .particulars-link.done .sec-status-dot {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .particulars-actions {
+      padding: 12px 14px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-preview-submit {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 7px;
+      border: none;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-preview-submit:hover { background: #1e40af; }
+    .btn-cancel-form {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+    .btn-cancel-form:hover { background: #f1f5f9; color: #0f172a; }
+
+    /* Right Official Form Canvas */
+    .form6-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Official ECI Statutory Banner */
+    .eci-form-masthead {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 18px 22px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    }
+    .masthead-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .mandatory-legend {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .mandatory-legend span { color: #dc2626; font-weight: 800; }
+    .btn-guidelines {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 6px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-guidelines:hover { background: #dbeafe; }
+    .eci-form-masthead h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .eci-form-masthead .rule-sub {
+      margin: 4px 0 6px;
+      font-size: 12.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .eci-form-masthead .eci-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+    }
+    .eci-form-masthead .app-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+
+    /* Alert & Receipt Banners */
+    .alert-box {
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .alert-err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .receipt-box {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 10px;
+      padding: 18px 22px;
+      color: #14532d;
+    }
+    .receipt-box h3 { margin: 0 0 8px; font-size: 17px; }
+    .receipt-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .receipt-cell {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 7px;
+      padding: 9px 12px;
+    }
+    .receipt-cell span { display: block; font-size: 11px; color: #15803d; font-weight: 700; }
+    .receipt-cell strong { display: block; font-size: 14px; color: #0f172a; margin-top: 2px; }
+
+    /* Official Section Cards A - L with Light-Blue Header Bars (#dff0fb) */
+    .f6-section {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      overflow: hidden;
+      scroll-margin-top: 86px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    }
+    .f6-section-head {
+      background: rgba(223, 240, 251, 0.86);
+      border-bottom: 1px solid #bae0f7;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .f6-section-head h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+    .f6-sec-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .f6-section-body {
+      padding: 18px 20px;
+    }
+    .f6-section-foot {
+      padding: 11px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-sec-nav {
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-sec-prev {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      color: #334155;
+    }
+    .btn-sec-prev:hover { background: #f1f5f9; }
+    .btn-sec-next {
+      background: #0284c7;
+      border: 1px solid #0284c7;
+      color: #ffffff;
+    }
+    .btn-sec-next:hover { background: #0369a1; }
+
+    /* Form Grid & Inputs */
+    .f-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px 18px;
+    }
+    .f-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px 18px;
+    }
+    .f-full { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .req { color: #dc2626; font-weight: 800; margin-left: 2px; }
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .field input.invalid, .field select.invalid {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .field-hint {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .f6-otp-bar {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .f6-otp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .f6-otp-title { font-size: 13px; font-weight: 800; color: #1e3a8a; }
+    .f6-otp-sub { font-size: 12px; color: #334155; }
+    .btn-otp-action {
+      padding: 8px 15px;
+      border-radius: 6px;
+      border: none;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-otp-action:hover { background: #1e40af; }
+    .btn-otp-verify { background: #15803d; }
+    .btn-otp-verify:hover { background: #166534; }
+    .f6-otp-verify-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .f6-otp-verify-row.open { display: flex; }
+    .f6-otp-verify-row input {
+      width: 170px;
+      min-height: 38px;
+      padding: 6px 11px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .f6-otp-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e40af;
+      display: none;
+    }
+    .f6-otp-status.show { display: block; }
+    .f6-otp-status.ok { color: #15803d; }
+    .f6-otp-status.err { color: #b91c1c; }
+
+    /* Radio Groups (Relatives, Gender, Aadhaar) */
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .radio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .radio-chip:has(input:checked) {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    /* File Upload Boxes */
+    .upload-drop {
+      border: 1.5px dashed #93c5fd;
+      border-radius: 8px;
+      background: #f8fbff;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .upload-drop.has-file {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .upload-meta {
+      flex: 1;
+      min-width: 200px;
+    }
+    .upload-meta strong {
+      display: block;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .upload-meta span {
+      display: block;
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .upload-file-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: #15803d;
+      margin-top: 4px;
+    }
+    .photo-preview-box {
+      width: 68px;
+      height: 82px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 10.5px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 4px;
+    }
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Declaration Box */
+    .decl-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #1e293b;
+      margin-bottom: 14px;
+    }
+    .decl-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      background: #eff6ff;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .decl-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+    /* Captcha Box (Section L) */
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .captcha-display {
+      min-width: 190px;
+      height: 52px;
+      border-radius: 7px;
+      border: 1.5px solid #94a3b8;
+      background:
+        repeating-linear-gradient(
+          -25deg,
+          #e2e8f0,
+          #e2e8f0 6px,
+          #f8fafc 6px,
+          #f8fafc 12px
+        );
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #0f172a;
+      user-select: none;
+      text-decoration: line-through rgba(29, 78, 216, 0.28);
+      padding: 0 16px;
+    }
+    .btn-captcha-refresh {
+      padding: 10px 14px;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-captcha-refresh:hover { background: #f1f5f9; }
+    .captcha-input-wrap {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    /* Modals (Preview & Submit + Guidelines) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 88vh;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-head {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .preview-table th, .preview-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 11px;
+      text-align: left;
+    }
+    .preview-table th {
+      background: #f1f5f9;
+      color: #334155;
+      width: 38%;
+      font-weight: 700;
+    }
+    .modal-foot {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .portal-footer {
+      background: #1e293b;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    @media (max-width: 960px) {
+      .form6-shell {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+        margin-top: 14px;
+      }
+      .particulars-sidebar { display: none; }
+      .mobile-jump-bar { display: flex; }
+      .f-grid, .f-grid-3 { grid-template-columns: 1fr; }
+      .gov-utility-bar { padding: 6px 14px; }
+      .portal-header-inner { padding: 10px 14px; }
+      .eci-form-masthead { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form6-backdrop" aria-hidden="true">
+    <img src="/src/assets/images/cartoon_form6_desk_bg_1796537615079.jpg" alt="" referrerpolicy="no-referrer">
+  </div>
+  <div class="form6-scrim" aria-hidden="true"></div>
+  <div class="gov-utility-bar">
+    <div class="gov-utility-left">
+      <span><%= t('ভারতের নির্বাচন কমিশন — ভোটার সেবা পোর্টাল (Form 6)', 'ELECTION COMMISSION OF INDIA — VOTERS\' SERVICE PORTAL (FORM 6)') %></span>
+    </div>
+    <div class="gov-utility-right">
+      <span><%= t('অক্ষরের মাপ:', 'Text Size:') %></span>
+      <button type="button" class="font-btn" id="fontDecBtn">A-</button>
+      <button type="button" class="font-btn" id="fontResetBtn">A</button>
+      <button type="button" class="font-btn" id="fontIncBtn">A+</button>
+    </div>
+  </div>
+
+  <header class="portal-header">
+    <div class="portal-header-inner">
+      <a href="<%= profileVoter ? '/voter/services/dashboard' : '/' %>" class="brand-link">
+        <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+        <div>
+          <div class="brand-title"><%= t('নাগরিক ভোটার সেবা পোর্টাল', 'Citizen Service Portal') %></div>
+          <div class="brand-sub"><%= t('ভারতের নির্বাচন কমিশন · নতুন ভোটার নিবন্ধন', 'Election Commission of India · New Voter Registration') %></div>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <%- include('partials/lang_toggle') %>
+        <% if (profileVoter) { %>
+          <a href="/voter/services/dashboard" class="nav-pill-btn primary">&larr; <%= t('ভোটার পোর্টাল ড্যাশবোর্ড', 'Back to Voter Portal') %></a>
+        <% } else { %>
+          <a href="/voter/services/login" class="nav-pill-btn"><%= t('ভোটার লগইন', 'Voter Login') %></a>
+          <a href="/" class="nav-pill-btn">&larr; <%= t('মূল পাতা', 'Home') %></a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-jump-bar" aria-label="<%= t('ফর্ম ৬ বিভাগসমূহ', 'Form 6 Sections') %>">
+    <a href="#sec-a" class="mobile-jump-chip active" data-sec="sec-a">A. AC</a>
+    <a href="#sec-b" class="mobile-jump-chip" data-sec="sec-b">B. Personal</a>
+    <a href="#sec-c" class="mobile-jump-chip" data-sec="sec-c">C. Relatives</a>
+    <a href="#sec-d" class="mobile-jump-chip" data-sec="sec-d">D. Contact</a>
+    <a href="#sec-e" class="mobile-jump-chip" data-sec="sec-e">E. Aadhaar</a>
+    <a href="#sec-f" class="mobile-jump-chip" data-sec="sec-f">F. Gender</a>
+    <a href="#sec-g" class="mobile-jump-chip" data-sec="sec-g">G. DOB</a>
+    <a href="#sec-h" class="mobile-jump-chip" data-sec="sec-h">H. Address</a>
+    <a href="#sec-i" class="mobile-jump-chip" data-sec="sec-i">I. Disability</a>
+    <a href="#sec-j" class="mobile-jump-chip" data-sec="sec-j">J. Family</a>
+    <a href="#sec-k" class="mobile-jump-chip" data-sec="sec-k">K. Declaration</a>
+    <a href="#sec-l" class="mobile-jump-chip" data-sec="sec-l">L. Captcha</a>
+  </nav>
+
+  <div class="form6-shell">
+    <!-- Left Sticky Sidebar: Form Particulars (exact voters.eci.gov.in/form6 pattern) -->
+    <aside class="particulars-sidebar" aria-label="<%= t('ফর্মের বিবরণী', 'Form Particulars') %>">
+      <div class="particulars-head">
+        <h2><%= t('ফর্মের বিবরণী (Form Particulars)', 'Form Particulars') %></h2>
+        <p><%= t('সরাসরি যেতে যেকোনো বিভাগে ক্লিক করুন', 'Click section to jump to the respective section') %></p>
+      </div>
+      <ul class="particulars-nav" id="particularsNav">
+        <li><a href="#sec-a" class="particulars-link active" data-sec="sec-a"><span>A. <%= t('রাজ্য, জেলা ও বিধানসভা কেন্দ্র', 'Select State, District & AC') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-b" class="particulars-link" data-sec="sec-b"><span>B. <%= t('ব্যক্তিগত বিবরণ ও ছবি', 'Personal Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-c" class="particulars-link" data-sec="sec-c"><span>C. <%= t('অভিভাবক / আত্মীয়ের বিবরণ', 'Relatives Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-d" class="particulars-link" data-sec="sec-d"><span>D. <%= t('যোগাযোগের বিবরণ', 'Contact Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-e" class="particulars-link" data-sec="sec-e"><span>E. <%= t('আধার নম্বর বিবরণ', 'Aadhaar Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-f" class="particulars-link" data-sec="sec-f"><span>F. <%= t('লিঙ্গ (Gender)', 'Gender') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-g" class="particulars-link" data-sec="sec-g"><span>G. <%= t('জন্মতারিখ ও প্রমাণপত্র', 'Date of Birth details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-h" class="particulars-link" data-sec="sec-h"><span>H. <%= t('বর্তমান ঠিকানা ও প্রমাণপত্র', 'Present Address Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-i" class="particulars-link" data-sec="sec-i"><span>I. <%= t('প্রতিবন্ধকতার বিবরণ', 'Disability Details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-j" class="particulars-link" data-sec="sec-j"><span>J. <%= t('পরিবারের সদস্যের বিবরণ', 'Family member details') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-k" class="particulars-link" data-sec="sec-k"><span>K. <%= t('ঘোষণাপত্র (Declaration)', 'Declaration') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+        <li><a href="#sec-l" class="particulars-link" data-sec="sec-l"><span>L. <%= t('ক্যাপচা যাচাই (Captcha)', 'Captcha') %></span><span class="sec-status-dot">&#10003;</span></a></li>
+      </ul>
+      <div class="particulars-actions">
+        <button type="button" class="btn-preview-submit" id="sidebarPreviewBtn">
+          <%= t('প্রিভিউ ও জমা দিন (Preview & Submit)', 'Preview and Submit') %>
+        </button>
+        <a href="<%= profileVoter ? '/voter/services/dashboard' : '/voter/register' %>" class="btn-cancel-form">
+          <%= t('বাতিল করুন (Cancel)', 'Cancel') %>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right Official Form 6 Content -->
+    <main class="form6-main">
+      <section class="eci-form-masthead">
+        <div class="masthead-top-row">
+          <div class="mandatory-legend">
+            <span>*</span> <%= t('চিহ্নিত সমস্ত তথ্য ও নথিপত্র আপলোড বাধ্যতামূলক', 'All marked fields and KYC document uploads are mandatory') %>
+          </div>
+          <button type="button" class="btn-guidelines" id="openGuidelinesBtn">
+            &#9432; <%= t('ফর্ম ৬ নির্দেশিকা (Guidelines)', 'Guidelines') %>
+          </button>
+        </div>
+        <h1><%= t('ফর্ম ৬ (Form 6)', 'Form 6') %></h1>
+        <p class="rule-sub">[See Rules 13(1) and 26 of the Registration of Electors Rules, 1960]</p>
+        <p class="eci-title"><%= t('ভারতের নির্বাচন কমিশন · ELECTION COMMISSION OF INDIA', 'ELECTION COMMISSION OF INDIA') %></p>
+        <p class="app-subtitle"><%= t('নতুন ভোটার নিবন্ধনের আবেদনপত্র (Application Form for New Voters)', 'Application Form for New Voters') %></p>
+      </section>
+
+      <% if (form6Receipt) { %>
+        <section class="receipt-box" role="status">
+          <h3>&#10004; <%= t('ফর্ম ৬ আবেদন সফলভাবে গৃহীত ও ডেটাবেসে সংরক্ষিত হয়েছে!', 'Form 6 Application Submitted & Saved Successfully!') %></h3>
+          <p style="margin:0;font-size:13.5px;">
+            <%= t('আপনার আবেদনটি BLO (Stage 1) এবং ERO (Stage 2) যাচাইকরণের জন্য পাঠানো হয়েছে। রেফারেন্স নম্বরটি সংরক্ষণ করুন।', 'Your application has been queued for BLO (Stage 1) and ERO (Stage 2) KYC verification. Please keep your Reference ID for tracking.') %>
+          </p>
+          <div class="receipt-meta">
+            <div class="receipt-cell">
+              <span><%= t('রেফারেন্স নম্বর (Reference ID)', 'Reference Number') %></span>
+              <strong><%= form6Receipt.refNo %></strong>
+            </div>
+            <div class="receipt-cell">
+              <span><%= t('আবেদনকারীর নাম', 'Applicant Name') %></span>
+              <strong><%= form6Receipt.fullName %></strong>
+            </div>
+            <div class="receipt-cell">
+              <span><%= t('বিধানসভা কেন্দ্র', 'Assembly Constituency') %></span>
+              <strong><%= form6Receipt.constituency %></strong>
+            </div>
+            <div class="receipt-cell">
+              <span><%= t('বর্তমান অবস্থা', 'Current Status') %></span>
+              <strong>PENDING_BLO</strong>
+            </div>
+            <% if (form6Receipt.smsTarget) { %>
+              <div class="receipt-cell">
+                <span><%= t('মোবাইল SMS অ্যালার্ট', 'Mobile SMS Alert') %></span>
+                <strong><%= form6Receipt.smsTarget %> (<%= form6Receipt.smsStatus === 'DELIVERED_LIVE' ? t('লাইভ প্রেরিত', 'Live Sent') : t('ডিসপ্যাচড', 'Dispatched') %>)</strong>
+              </div>
+            <% } %>
+            <% if (form6Receipt.emailTarget) { %>
+              <div class="receipt-cell">
+                <span><%= t('ইমেইল কনফার্মেশন', 'Email Confirmation') %></span>
+                <strong><%= form6Receipt.emailTarget %> (<%= form6Receipt.emailStatus === 'DELIVERED_LIVE' ? t('লাইভ প্রেরিত', 'Live Sent') : t('ডিসপ্যাচড', 'Dispatched') %>)</strong>
+              </div>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="alert-box alert-err" role="alert"><%= error %></div>
+      <% } %>
+      <% if (success && !form6Receipt) { %>
+        <div class="alert-box alert-ok" role="status"><%= success %></div>
+      <% } %>
+      <div id="clientValidationAlert" class="alert-box alert-err" style="display:none;" role="alert"></div>
+
+      <form id="form6Official" method="POST" action="/voter/register" enctype="multipart/form-data" novalidate>
+        <!-- SECTION A -->
+        <section class="f6-section" id="sec-a">
+          <div class="f6-section-head">
+            <h3>A. <%= t('রাজ্য, জেলা ও বিধানসভা কেন্দ্র নির্বাচন করুন', 'Select State, District & Assembly/Parliamentary Constituency') %></h3>
+            <span class="f6-sec-tag"><%= t('ধাপ ১ / ১২', 'Section A') %></span>
+          </div>
+          <div class="f6-section-body">
+            <p class="field-hint" style="margin:0 0 14px;">
+              <%= t('মাননীয় নির্বাচনী নিবন্ধন আধিকারিক (ERO) বরাবর, আমি নিচে উল্লিখিত বিধানসভা কেন্দ্রের ভোটার তালিকায় আমার নাম অন্তর্ভুক্তির আবেদন জানাচ্ছি।', 'To, The Electoral Registration Officer — I submit application for inclusion of my name in the electoral roll for the constituency below.') %>
+            </p>
+            <div class="f-grid-3">
+              <div class="field">
+                <label for="f6_state"><%= t('রাজ্য (State)', 'State') %><span class="req">*</span></label>
+                <select id="f6_state" name="state" required>
+                  <option value="West Bengal" selected>West Bengal</option>
+                  <option value="Delhi">Delhi (NCT)</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f6_district"><%= t('জেলা (District)', 'District') %><span class="req">*</span></label>
+                <input id="f6_district" name="district" type="text" required value="Kolkata" placeholder="<%= t('যেমন: কলকাতা / হাওড়া', 'e.g. Kolkata / Howrah') %>">
+              </div>
+              <div class="field">
+                <label for="f6_constituency"><%= t('বিধানসভা কেন্দ্র (Assembly Constituency)', 'Assembly Constituency') %><span class="req">*</span></label>
+                <select id="f6_constituency" name="constituency" required>
+                  <option value=""><%= t('-- কেন্দ্র নির্বাচন করুন --', '-- Select Constituency --') %></option>
+                  <% constituencies.forEach(function(ac) { %>
+                    <option value="<%= ac %>"><%= ac %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-b"><%= t('পরবর্তী (Next)', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION B -->
+        <section class="f6-section" id="sec-b">
+          <div class="f6-section-head">
+            <h3>B. <%= t('ব্যক্তিগত বিবরণ ও পাসপোর্ট সাইজ ছবি', 'Personal Details') %></h3>
+            <span class="f6-sec-tag"><%= t('ছবি বাধ্যতামূলক', 'Photo Mandatory') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field">
+                <label for="f6_firstname"><%= t('প্রথম নাম (ইংরেজিতে)', 'First Name followed by Middle Name (English)') %><span class="req">*</span></label>
+                <input id="f6_firstname" name="firstname" type="text" required placeholder="<%= t('যেমন: সুমন', 'e.g. Suman') %>">
+              </div>
+              <div class="field">
+                <label for="f6_lastname"><%= t('পদবি (ইংরেজিতে)', 'Surname (English)') %><span class="req">*</span></label>
+                <input id="f6_lastname" name="lastname" type="text" required placeholder="<%= t('যেমন: চ্যাটার্জি', 'e.g. Chatterjee') %>">
+              </div>
+              <div class="field">
+                <label for="f6_firstname_bn"><%= t('প্রথম নাম (আঞ্চলিক / বাংলায়)', 'First Name in Regional Language (Bengali)') %></label>
+                <input id="f6_firstname_bn" name="firstname_bn" type="text" placeholder="যেমন: সুমন">
+              </div>
+              <div class="field">
+                <label for="f6_lastname_bn"><%= t('পদবি (আঞ্চলিক / বাংলায়)', 'Surname in Regional Language (Bengali)') %></label>
+                <input id="f6_lastname_bn" name="lastname_bn" type="text" placeholder="যেমন: চ্যাটার্জি">
+              </div>
+              <div class="field f-full">
+                <label for="f6_photo"><%= t('সাম্প্রতিক রঙিন পাসপোর্ট সাইজ ছবি আপলোড করুন', 'Upload Photograph (Unsigned Passport Size Color Photograph)') %><span class="req">*</span></label>
+                <div class="upload-drop" id="drop_photo">
+                  <div class="photo-preview-box" id="photoPreviewBox">
+                    <span><%= t('ছবি প্রিভিউ', 'Photo Preview') %></span>
+                  </div>
+                  <div class="upload-meta">
+                    <strong><%= t('বাধ্যতামূলক পাসপোর্ট ছবি (৪.৫ সেমি x ৩.৫ সেমি, সাদা ব্যাকগ্রাউন্ড)', 'Mandatory Passport Photo (4.5 cm x 3.5 cm, white background)') %></strong>
+                    <span><%= t('অনুমোদিত ফরম্যাট: JPG, PNG, WEBP · সর্বোচ্চ ৫ MB', 'Allowed formats: JPG, PNG, WEBP · Max 5 MB') %></span>
+                    <div class="upload-file-status" id="status_photo"></div>
+                  </div>
+                  <input id="f6_photo" name="applicant_photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-a">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-c"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION C -->
+        <section class="f6-section" id="sec-c">
+          <div class="f6-section-head">
+            <h3>C. <%= t('পিতা / মাতা / স্বামী / স্ত্রীর নাম ও বিবরণ', 'Name and Surname of any one of the Relatives') %></h3>
+            <span class="f6-sec-tag">Section C</span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field f-full">
+                <label><%= t('সম্পর্কের ধরন নির্বাচন করুন', 'Select Relative Type') %><span class="req">*</span></label>
+                <div class="radio-row">
+                  <label class="radio-chip"><input type="radio" name="relative_type" value="Father" checked> <%= t('পিতা (Father)', 'Father') %></label>
+                  <label class="radio-chip"><input type="radio" name="relative_type" value="Mother"> <%= t('মাতা (Mother)', 'Mother') %></label>
+                  <label class="radio-chip"><input type="radio" name="relative_type" value="Husband"> <%= t('স্বামী (Husband)', 'Husband') %></label>
+                  <label class="radio-chip"><input type="radio" name="relative_type" value="Wife"> <%= t('স্ত্রী (Wife)', 'Wife') %></label>
+                  <label class="radio-chip"><input type="radio" name="relative_type" value="Guardian"> <%= t('আইনগত অভিভাবক (Legal Guardian)', 'Legal Guardian') %></label>
+                </div>
+              </div>
+              <div class="field f-full">
+                <label for="f6_relative_name"><%= t('অভিভাবকের পূর্ণ নাম', 'Relative Full Name') %><span class="req">*</span></label>
+                <input id="f6_relative_name" name="relative_name" type="text" required placeholder="<%= t('যেমন: সুব্রত চ্যাটার্জি', 'e.g. Subrata Chatterjee') %>">
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-b">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-d"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION D -->
+        <section class="f6-section" id="sec-d">
+          <div class="f6-section-head">
+            <h3>D. <%= t('যোগাযোগের বিবরণ (মোবাইল ও ইমেইল)', 'Contact Details') %></h3>
+            <span class="f6-sec-tag">Section D</span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field">
+                <label for="f6_mobile"><%= t('মোবাইল নম্বর (১০-অঙ্কের ভারতীয় নম্বর)', 'Mobile Number (10-digit Indian Mobile)') %><span class="req">*</span></label>
+                <input id="f6_mobile" name="mobile" type="tel" required pattern="[0-9+\-\s]{10,15}" placeholder="9830123456">
+                <p class="field-hint"><%= t('e-EPIC ডাউনলোড ও OTP যাচাইয়ের জন্য সক্রিয় মোবাইল নম্বর দিন।', 'Active mobile number for e-EPIC download and OTP verification.') %></p>
+              </div>
+              <div class="field">
+                <label for="f6_email"><%= t('ইমেইল আইডি (Email ID)', 'Email ID') %><span class="req">*</span></label>
+                <input id="f6_email" name="email" type="email" required placeholder="applicant@example.com">
+                <p class="field-hint"><%= t('আবেদন স্ট্যাটাস ও রশিদ পাঠানোর জন্য বৈধ ইমেইল লিখুন।', 'Valid email address for official acknowledgement updates.') %></p>
+              </div>
+            </div>
+
+            <div class="f6-otp-bar" id="f6ContactOtpBox">
+              <div class="f6-otp-top">
+                <div>
+                  <div class="f6-otp-title"><%= t('লাইভ মোবাইল SMS ও ইমেইল OTP যাচাইকরণ', 'Live Mobile SMS & Email OTP Verification') %></div>
+                  <div class="f6-otp-sub"><%= t('আপনার দেওয়া মোবাইল নম্বর ও ইমেইলে ৬-অঙ্কের লাইভ OTP পাঠিয়ে এখনই যাচাই করুন।', 'Send a 6-digit OTP live to your entered mobile number and email ID to verify contact details.') %></div>
+                </div>
+                <button type="button" class="btn-otp-action" id="f6SendOtpBtn">
+                  <%= t('লাইভ OTP পাঠান (SMS + Email)', 'Send Live OTP (SMS + Email)') %>
+                </button>
+              </div>
+              <div class="f6-otp-verify-row" id="f6OtpVerifyRow">
+                <input id="f6_contact_otp_input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" aria-label="6-digit OTP">
+                <button type="button" class="btn-otp-action btn-otp-verify" id="f6VerifyOtpBtn">
+                  <%= t('OTP যাচাই করুন', 'Verify OTP') %>
+                </button>
+                <span id="f6OtpPreviewTag" style="font-size:12px;font-weight:700;color:#1e40af;"></span>
+              </div>
+              <div class="f6-otp-status" id="f6OtpStatus" role="status"></div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-c">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-e"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION E -->
+        <section class="f6-section" id="sec-e">
+          <div class="f6-section-head">
+            <h3>E. <%= t('আধার নম্বর বিবরণ (বায়োমেট্রিক লক সুরক্ষার জন্য)', 'Aadhaar Details') %></h3>
+            <span class="f6-sec-tag">Section E</span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field f-full">
+                <label for="f6_aadhaar"><%= t('১২-অঙ্কের আধার নম্বর (UIDAI Aadhaar Number)', '12-Digit Aadhaar Number') %><span class="req">*</span></label>
+                <input id="f6_aadhaar" name="nid_number" type="text" required maxlength="14" placeholder="1234 5678 9012">
+                <p class="field-hint"><%= t('আধার কার্ড লিংক থাকলে ডিজিটাল ভোটিং লগইনে বায়োমেট্রিক লক সুরক্ষা স্বয়ংক্রিয়ভাবে সক্রিয় হবে।', 'Linking Aadhaar automatically enables Aadhaar-linked Biometric Lock protection for Digital EVM login.') %></p>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-d">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-f"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION F -->
+        <section class="f6-section" id="sec-f">
+          <div class="f6-section-head">
+            <h3>F. <%= t('লিঙ্গ নির্বাচন করুন', 'Gender') %></h3>
+            <span class="f6-sec-tag">Section F</span>
+          </div>
+          <div class="f6-section-body">
+            <div class="radio-row">
+              <label class="radio-chip"><input type="radio" name="gender" value="Male" checked> <%= t('পুরুষ (Male)', 'Male') %></label>
+              <label class="radio-chip"><input type="radio" name="gender" value="Female"> <%= t('মহিলা (Female)', 'Female') %></label>
+              <label class="radio-chip"><input type="radio" name="gender" value="Other"> <%= t('তৃতীয় লিঙ্গ / অন্যান্য (Third Gender)', 'Third Gender / Other') %></label>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-e">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-g"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION G -->
+        <section class="f6-section" id="sec-g">
+          <div class="f6-section-head">
+            <h3>G. <%= t('জন্মতারিখের বিবরণ ও প্রমাণপত্র আপলোড', 'Date of Birth details') %></h3>
+            <span class="f6-sec-tag"><%= t('নথি বাধ্যতামূলক', 'Document Mandatory') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field">
+                <label for="f6_dob"><%= t('জন্মতারিখ (ন্যূনতম ১৮ বছর বয়স)', 'Date of Birth (Must be 18+ years)') %><span class="req">*</span></label>
+                <input id="f6_dob" name="dob" type="date" required max="2008-12-31">
+              </div>
+              <div class="field">
+                <label for="f6_birth_place"><%= t('জন্মস্থান (গ্রাম / শহর)', 'Place of Birth (Village / Town / City)') %><span class="req">*</span></label>
+                <input id="f6_birth_place" name="birth_place" type="text" required placeholder="<%= t('যেমন: কলকাতা', 'e.g. Kolkata') %>">
+              </div>
+              <div class="field">
+                <label for="f6_dob_doc_type"><%= t('বয়সের প্রমাণপত্রের ধরন', 'Select Document for Proof of Date of Birth') %><span class="req">*</span></label>
+                <select id="f6_dob_doc_type" name="dob_doc_type" required>
+                  <option value="Birth Certificate">Birth Certificate</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="PAN Card">PAN Card</option>
+                  <option value="Class 10/12 Certificate">Class 10/12 Certificate (CBSE/ICSE/State Board)</option>
+                  <option value="Indian Passport">Indian Passport</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f6_dob_doc_ref"><%= t('প্রমাণপত্র নম্বর (Document Reference No.)', 'Document Reference / Certificate No.') %><span class="req">*</span></label>
+                <input id="f6_dob_doc_ref" name="dob_doc_ref" type="text" required placeholder="e.g. WB-BC-2002-1190">
+              </div>
+              <div class="field f-full">
+                <label for="f6_dob_file"><%= t('স্ব-প্রত্যয়িত জন্মের প্রমাণপত্র আপলোড করুন', 'Upload Self-Attested Copy of Document for Proof of Date of Birth') %><span class="req">*</span></label>
+                <div class="upload-drop" id="drop_dob">
+                  <div class="upload-meta">
+                    <strong><%= t('বাধ্যতামূলক বয়সের প্রমাণপত্র ফাইল', 'Mandatory Age / Date of Birth Proof File') %></strong>
+                    <span><%= t('অনুমোদিত ফরম্যাট: JPG, PNG, WEBP বা PDF · সর্বোচ্চ ৫ MB', 'Allowed formats: JPG, PNG, WEBP, or PDF · Max 5 MB') %></span>
+                    <div class="upload-file-status" id="status_dob"></div>
+                  </div>
+                  <input id="f6_dob_file" name="dob_doc_upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-f">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-h"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION H -->
+        <section class="f6-section" id="sec-h">
+          <div class="f6-section-head">
+            <h3>H. <%= t('বর্তমান বসবাসের ঠিকানা ও প্রমাণপত্র আপলোড', 'Present Address Details') %></h3>
+            <span class="f6-sec-tag"><%= t('নথি বাধ্যতামূলক', 'Document Mandatory') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field">
+                <label for="f6_house"><%= t('বাড়ি / ফ্ল্যাট / অ্যাপার্টমেন্ট নম্বর', 'House / Building / Apartment No.') %><span class="req">*</span></label>
+                <input id="f6_house" name="house_no" type="text" required placeholder="e.g. 42B">
+              </div>
+              <div class="field">
+                <label for="f6_street"><%= t('রাস্তা / এলাকা / মহল্লা / পাড়া', 'Street / Area / Locality / Mohalla / Road') %><span class="req">*</span></label>
+                <input id="f6_street" name="street" type="text" required placeholder="e.g. Shyambazar Main Road">
+              </div>
+              <div class="field">
+                <label for="f6_city"><%= t('গ্রাম / শহর (Village / Town / City)', 'Village / Town') %><span class="req">*</span></label>
+                <input id="f6_city" name="city" type="text" required placeholder="e.g. Kolkata">
+              </div>
+              <div class="field">
+                <label for="f6_po"><%= t('ডাকঘর (Post Office)', 'Post Office') %><span class="req">*</span></label>
+                <input id="f6_po" name="post_office" type="text" required placeholder="e.g. Shyambazar PO">
+              </div>
+              <div class="field">
+                <label for="f6_tehsil"><%= t('তহশিল / ব্লক / থানা (Tehsil / Taluqa / Mandal)', 'Tehsil / Taluqa / Mandal') %><span class="req">*</span></label>
+                <input id="f6_tehsil" name="tehsil" type="text" required placeholder="e.g. Kolkata North">
+              </div>
+              <div class="field">
+                <label for="f6_pin"><%= t('পিন কোড (৬-অঙ্কের PIN Code)', 'PIN Code (6 Digits)') %><span class="req">*</span></label>
+                <input id="f6_pin" name="pincode" type="text" required maxlength="6" pattern="[0-9]{6}" placeholder="700004">
+              </div>
+              <div class="field">
+                <label for="f6_res_since"><%= t('এই ঠিকানায় বসবাস শুরু করার তারিখ', 'Residing at Present Address Since') %><span class="req">*</span></label>
+                <input id="f6_res_since" name="resident_since" type="date" required value="2020-01-01">
+              </div>
+              <div class="field">
+                <label for="f6_addr_doc_type"><%= t('ঠিকানার প্রমাণপত্রের ধরন', 'Select Document for Proof of Residence') %><span class="req">*</span></label>
+                <select id="f6_addr_doc_type" name="address_doc_type" required>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="Electricity / Water / Gas Bill">Water / Electricity / Gas Connection Bill (at least 1 year)</option>
+                  <option value="Bank / Post Office Passbook">Current Passbook of Nationalized / Scheduled Bank / Post Office</option>
+                  <option value="Indian Passport">Indian Passport</option>
+                  <option value="Registered Rent / Sale Deed">Registered Rent Lease / Sale Deed</option>
+                </select>
+              </div>
+              <div class="field f-full">
+                <label for="f6_addr_doc_ref"><%= t('ঠিকানার প্রমাণপত্র নম্বর', 'Residence Proof Document Reference Number') %><span class="req">*</span></label>
+                <input id="f6_addr_doc_ref" name="address_doc_ref" type="text" required placeholder="e.g. CESC-BILL-889201">
+              </div>
+              <div class="field f-full">
+                <label for="f6_addr_file"><%= t('স্ব-প্রত্যয়িত ঠিকানার প্রমাণপত্র আপলোড করুন', 'Upload Self-Attested Copy of Proof of Residence') %><span class="req">*</span></label>
+                <div class="upload-drop" id="drop_addr">
+                  <div class="upload-meta">
+                    <strong><%= t('বাধ্যতামূলক বাসস্থানের প্রমাণপত্র ফাইল', 'Mandatory Proof of Residence File') %></strong>
+                    <span><%= t('অনুমোদিত ফরম্যাট: JPG, PNG, WEBP বা PDF · সর্বোচ্চ ৫ MB', 'Allowed formats: JPG, PNG, WEBP, or PDF · Max 5 MB') %></span>
+                    <div class="upload-file-status" id="status_addr"></div>
+                  </div>
+                  <input id="f6_addr_file" name="address_doc_upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-g">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-i"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION I -->
+        <section class="f6-section" id="sec-i">
+          <div class="f6-section-head">
+            <h3>I. <%= t('প্রতিবন্ধকতার বিবরণ (যদি থাকে — ঐচ্ছিক)', 'Category of Disability, if any (Optional)') %></h3>
+            <span class="f6-sec-tag"><%= t('ঐচ্ছিক', 'Optional') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="radio-row">
+              <label class="radio-chip"><input type="radio" name="disability_category" value="None" checked> <%= t('প্রযোজ্য নয় (None)', 'None') %></label>
+              <label class="radio-chip"><input type="radio" name="disability_category" value="Locomotive"> <%= t('চলন প্রতিবন্ধকতা (Locomotive)', 'Locomotive') %></label>
+              <label class="radio-chip"><input type="radio" name="disability_category" value="Visual"> <%= t('দৃষ্টি প্রতিবন্ধকতা (Visual)', 'Visual') %></label>
+              <label class="radio-chip"><input type="radio" name="disability_category" value="Deaf & Dumb"> <%= t('শ্রবণ ও বাক প্রতিবন্ধকতা (Deaf & Dumb)', 'Deaf & Dumb') %></label>
+              <label class="radio-chip"><input type="radio" name="disability_category" value="Other"> <%= t('অন্যান্য (Other)', 'Other') %></label>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-h">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-j"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION J -->
+        <section class="f6-section" id="sec-j">
+          <div class="f6-section-head">
+            <h3>J. <%= t('একই ঠিকানায় নিবন্ধিত পরিবারের সদস্যের বিবরণ (ঐচ্ছিক)', 'The details of my family member already included in the electoral roll at current address (Optional)') %></h3>
+            <span class="f6-sec-tag"><%= t('ঐচ্ছিক', 'Optional') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="f-grid">
+              <div class="field f-full">
+                <label for="f6_family_epic"><%= t('পরিবারের সদস্যের EPIC নম্বর (যদি থাকে)', 'EPIC Number of Family Member (if enrolled)') %></label>
+                <input id="f6_family_epic" name="family_epic" type="text" placeholder="e.g. WB/16/166/482910">
+                <p class="field-hint"><%= t('পরিবারের কোনো সদস্যের ভোটার কার্ড থাকলে তাঁর EPIC নম্বর দিলে BLO যাচাইকরণ দ্রুত সম্পন্ন হয়।', 'Providing a family member\'s EPIC number helps the BLO map your polling station faster.') %></p>
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-i">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-k"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION K -->
+        <section class="f6-section" id="sec-k">
+          <div class="f6-section-head">
+            <h3>K. <%= t('আইনগত ঘোষণাপত্র (Declaration)', 'Declaration') %></h3>
+            <span class="f6-sec-tag">Section K</span>
+          </div>
+          <div class="f6-section-body">
+            <div class="decl-card">
+              <%= t(
+                'আমি এতদ্বারা ঘোষণা করছি যে আমার জ্ঞান ও বিশ্বাস অনুসারে: (১) আমি ভারতের নাগরিক এবং আমার জন্মস্থান ও জন্মতারিখ উপরে সঠিকভাবে উল্লিখিত হয়েছে। (২) আমি উপরে বর্ণিত ঠিকানায় সাধারণত বসবাস করছি। (৩) আমি অন্য কোনো বিধানসভা কেন্দ্রের ভোটার তালিকায় নাম অন্তর্ভুক্তির জন্য আবেদন করিনি। আমি অবগত আছি যে জনপ্রতিনিধিত্ব আইন, ১৯৫০-এর ৩১ ধারার অধীনে মিথ্যা ঘোষণা দণ্ডনীয় অপরাধ।',
+                'I hereby declare that to the best of my knowledge and belief: (i) I am a citizen of India and place of my birth is accurately stated above. (ii) I am ordinarily a resident at the address given in Section H. (iii) I am applying for inclusion in Electoral Roll for the first time and my name is not included in any other constituency. I am aware that making a false declaration is punishable under Section 31 of the Representation of the People Act, 1950.'
+              ) %>
+            </div>
+            <div class="f-grid" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="f6_decl_place"><%= t('স্থান (Place)', 'Place') %><span class="req">*</span></label>
+                <input id="f6_decl_place" name="declaration_place" type="text" required value="Kolkata" placeholder="Kolkata">
+              </div>
+              <div class="field">
+                <label for="f6_decl_date"><%= t('তারিখ (Date)', 'Date') %><span class="req">*</span></label>
+                <input id="f6_decl_date" name="declaration_date" type="date" required value="<%= new Date().toISOString().slice(0, 10) %>">
+              </div>
+            </div>
+            <label class="decl-check">
+              <input type="checkbox" id="f6_decl_accept" name="declaration_accepted" value="on" required>
+              <span><%= t('আমি উপরের সমস্ত শর্ত ও ঘোষণাপত্র পড়েছি এবং নিশ্চিত করছি যে প্রদত্ত সমস্ত তথ্য ও আপলোড করা নথিপত্র সম্পূর্ণ সত্য।', 'I solemnly affirm and accept the statutory declaration above, and confirm all entered details and uploaded KYC documents are true and authentic.') %></span>
+            </label>
+          </div>
+          <div class="f6-section-foot">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-j">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-sec-nav btn-sec-next" data-jump="sec-l"><%= t('পরবর্তী', 'Next') %> &rarr;</button>
+          </div>
+        </section>
+
+        <!-- SECTION L -->
+        <section class="f6-section" id="sec-l">
+          <div class="f6-section-head">
+            <h3>L. <%= t('ক্যাপচা যাচাই ও চূড়ান্ত জমা (Captcha)', 'Captcha') %></h3>
+            <span class="f6-sec-tag"><%= t('চূড়ান্ত ধাপ', 'Final Step') %></span>
+          </div>
+          <div class="f6-section-body">
+            <div class="captcha-row">
+              <div class="captcha-display" id="captchaCodeBox" aria-label="Captcha Code"><%= form6Captcha %></div>
+              <button type="button" class="btn-captcha-refresh" id="refreshCaptchaBtn">
+                &#8635; <%= t('নতুন ক্যাপচা', 'Refresh') %>
+              </button>
+              <div class="field captcha-input-wrap" style="margin:0;">
+                <label for="f6_captcha"><%= t('উপরে প্রদর্শিত ক্যাপচা কোডটি লিখুন', 'Enter Captcha Text Shown') %><span class="req">*</span></label>
+                <input id="f6_captcha" name="captcha_input" type="text" required autocomplete="off" maxlength="8" placeholder="<%= t('ক্যাপচা লিখুন', 'Enter 6-character Captcha') %>" style="text-transform:uppercase;font-family:'JetBrains Mono',monospace;letter-spacing:0.12em;">
+              </div>
+            </div>
+          </div>
+          <div class="f6-section-foot" style="justify-content:space-between;flex-wrap:wrap;">
+            <button type="button" class="btn-sec-nav btn-sec-prev" data-jump="sec-k">&larr; <%= t('পূর্ববর্তী', 'Previous') %></button>
+            <button type="button" class="btn-preview-submit" id="inlinePreviewBtn" style="width:auto;padding:10px 26px;">
+              <%= t('প্রিভিউ ও জমা দিন (Preview and Submit)', 'Preview and Submit') %>
+            </button>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <!-- Preview & Submit Modal -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="previewModalTitle"><%= t('ফর্ম ৬ আবেদন প্রিভিউ — জমা দেওয়ার আগে যাচাই করুন', 'Form 6 Application Preview — Verify Before Final Submission') %></h3>
+        <button type="button" class="modal-close" id="closePreviewBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px;color:#475569;">
+          <%= t('অনুগ্রহ করে নিচে আপনার পূরণ করা সমস্ত তথ্য ও আপলোড করা নথিগুলো একবার মিলিয়ে নিন। সব ঠিক থাকলে "চূড়ান্ত জমা দিন" বাটনে ক্লিক করুন।', 'Please verify all details and uploaded KYC documents below. Click "Submit Application" to register your Form 6 permanently in the database.') %>
+        </p>
+        <table class="preview-table" id="previewTableBody"></table>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sec-nav btn-sec-prev" id="keepEditingBtn"><%= t('সম্পাদনা করুন (Keep Editing)', 'Keep Editing') %></button>
+        <button type="button" class="btn-preview-submit" id="confirmFinalSubmitBtn" style="width:auto;padding:9px 24px;background:#16a34a;">
+          &#10004; <%= t('চূড়ান্ত জমা দিন (Submit)', 'Submit Application') %>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Guidelines Modal -->
+  <div class="modal-backdrop" id="guidelinesModal" role="dialog" aria-modal="true" aria-labelledby="guidelinesTitle">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-head">
+        <h3 id="guidelinesTitle"><%= t('ফর্ম ৬ পূরণের নির্দেশিকা (Form 6 Guidelines)', 'Form 6 Eligibility & Document Guidelines') %></h3>
+        <button type="button" class="modal-close" id="closeGuidelinesBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;">
+          <li><strong><%= t('যোগ্যতা:', 'Eligibility:') %></strong> <%= t('ভারতের নাগরিক এবং আবেদনকারীর বয়স কমপক্ষে ১৮ বছর হতে হবে।', 'Applicant must be an Indian citizen aged 18 years or above on the qualifying date.') %></li>
+          <li><strong><%= t('বাধ্যতামূলক পাসপোর্ট ছবি (Section B):', 'Mandatory Photograph (Section B):') %></strong> <%= t('সাম্প্রতিক রঙিন পাসপোর্ট ছবি (JPG/PNG/WEBP, সর্বোচ্চ ৫ MB)।', 'Recent unsigned color passport-size photograph (JPG/PNG/WEBP, up to 5 MB).') %></li>
+          <li><strong><%= t('জন্মের প্রমাণপত্র (Section G):', 'Proof of Date of Birth (Section G):') %></strong> <%= t('বার্থ সার্টিফিকেট, আধার কার্ড, প্যান কার্ড, মাধ্যমিক অ্যাডমিট বা ভারতীয় পাসপোর্ট।', 'Birth Certificate, Aadhaar Card, PAN Card, Class 10/12 Certificate, or Indian Passport.') %></li>
+          <li><strong><%= t('ঠিকানার প্রমাণপত্র (Section H):', 'Proof of Residence (Section H):') %></strong> <%= t('আধার কার্ড, বিদ্যুৎ/জল/গ্যাস বিল, ব্যাংক পাসবুক, পাসপোর্ট বা রেজিস্টার্ড ভাড়ার চুক্তি।', 'Aadhaar Card, Utility Bill, Bank/Post Office Passbook, Passport, or Registered Lease/Sale Deed.') %></li>
+          <li><strong><%= t('যাচাইকরণ প্রক্রিয়া:', 'Verification Workflow:') %></strong> <%= t('জমা দেওয়ার পর আবেদনটি প্রথমে BLO এবং তারপর ERO দ্বারা অনুমোদিত হলে EPIC নম্বর তৈরি হবে।', 'Submitted applications undergo Stage 1 BLO field verification and Stage 2 ERO approval before EPIC generation.') %></li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-preview-submit" id="okGuidelinesBtn" style="width:auto;padding:8px 22px;"><%= t('বুঝেছি (Close)', 'Got It') %></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="portal-footer">
+    <%= t('ভারতের নির্বাচন কমিশন — নাগরিক ভোটার সেবা পোর্টাল (Form 6) © ২০২৬ · নির্বাণ সদন, নতুন দিল্লি', 'Election Commission of India — Citizen Voters\' Service Portal (Form 6) © 2026 · Nirvachan Sadan, New Delhi') %>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('form6Official');
+      const alertBox = document.getElementById('clientValidationAlert');
+      const sidebarLinks = Array.from(document.querySelectorAll('.particulars-link'));
+      const mobileChips = Array.from(document.querySelectorAll('.mobile-jump-chip'));
+      const sections = Array.from(document.querySelectorAll('.f6-section'));
+
+      // Font accessibility controls
+      let currentScale = 14;
+      document.getElementById('fontDecBtn')?.addEventListener('click', () => {
+        currentScale = Math.max(12, currentScale - 1);
+        document.body.style.fontSize = currentScale + 'px';
+      });
+      document.getElementById('fontResetBtn')?.addEventListener('click', () => {
+        currentScale = 14;
+        document.body.style.fontSize = '14px';
+      });
+      document.getElementById('fontIncBtn')?.addEventListener('click', () => {
+        currentScale = Math.min(18, currentScale + 1);
+        document.body.style.fontSize = currentScale + 'px';
+      });
+
+      // Jump buttons (Previous / Next + Sidebar + Mobile Chips)
+      function setActiveSection(secId) {
+        sidebarLinks.forEach((a) => a.classList.toggle('active', a.dataset.sec === secId));
+        mobileChips.forEach((a) => a.classList.toggle('active', a.dataset.sec === secId));
+      }
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-jump');
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActiveSection(targetId);
+          }
+        });
+      });
+      sidebarLinks.forEach((link) => {
+        link.addEventListener('click', () => setActiveSection(link.dataset.sec));
+      });
+      mobileChips.forEach((chip) => {
+        chip.addEventListener('click', () => setActiveSection(chip.dataset.sec));
+      });
+
+      // Scrollspy + completion tick indicator
+      function refreshSectionCompletion() {
+        sections.forEach((sec) => {
+          const requiredInputs = Array.from(sec.querySelectorAll('[required]'));
+          const allFilled = requiredInputs.length === 0 || requiredInputs.every((inp) => {
+            if (inp.type === 'checkbox') return inp.checked;
+            if (inp.type === 'file') return inp.files && inp.files.length > 0;
+            return String(inp.value || '').trim().length > 0;
+          });
+          const link = sidebarLinks.find((a) => a.dataset.sec === sec.id);
+          if (link) link.classList.toggle('done', allFilled);
+        });
+      }
+      form.addEventListener('input', refreshSectionCompletion);
+      form.addEventListener('change', refreshSectionCompletion);
+      refreshSectionCompletion();
+
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible[0]) setActiveSection(visible[0].target.id);
+          },
+          { rootMargin: '-18% 0px -55% 0px', threshold: [0.1, 0.35] }
+        );
+        sections.forEach((s) => obs.observe(s));
+      }
+
+      // File upload feedback + photo thumbnail preview
+      function bindFileFeedback(inputId, dropId, statusId, isPhoto) {
+        const inp = document.getElementById(inputId);
+        const drop = document.getElementById(dropId);
+        const status = document.getElementById(statusId);
+        if (!inp) return;
+        inp.addEventListener('change', () => {
+          const file = inp.files && inp.files[0];
+          if (file) {
+            drop.classList.add('has-file');
+            status.textContent = '✓ ' + file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+            if (isPhoto) {
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                const box = document.getElementById('photoPreviewBox');
+                if (box && ev.target && typeof ev.target.result === 'string') {
+                  box.innerHTML = '<img src="' + ev.target.result + '" alt="Applicant Photo">';
+                }
+              };
+              reader.readAsDataURL(file);
+            }
+          } else {
+            drop.classList.remove('has-file');
+            status.textContent = '';
+          }
+          refreshSectionCompletion();
+        });
+      }
+      bindFileFeedback('f6_photo', 'drop_photo', 'status_photo', true);
+      bindFileFeedback('f6_dob_file', 'drop_dob', 'status_dob', false);
+      bindFileFeedback('f6_addr_file', 'drop_addr', 'status_addr', false);
+
+      // Section D Live Mobile SMS & Email OTP Verification
+      const sendOtpBtn = document.getElementById('f6SendOtpBtn');
+      const verifyOtpRow = document.getElementById('f6OtpVerifyRow');
+      const verifyOtpBtn = document.getElementById('f6VerifyOtpBtn');
+      const otpInputEl = document.getElementById('f6_contact_otp_input');
+      const otpStatusEl = document.getElementById('f6OtpStatus');
+      const otpPreviewTag = document.getElementById('f6OtpPreviewTag');
+
+      function setOtpStatus(text, kind) {
+        if (!otpStatusEl) return;
+        otpStatusEl.textContent = text;
+        otpStatusEl.className = 'f6-otp-status show ' + (kind || '');
+      }
+
+      sendOtpBtn?.addEventListener('click', async () => {
+        const mobileVal = String(document.getElementById('f6_mobile')?.value || '').trim();
+        const emailVal = String(document.getElementById('f6_email')?.value || '').trim();
+        const firstVal = String(document.getElementById('f6_firstname')?.value || '').trim();
+        const lastVal = String(document.getElementById('f6_lastname')?.value || '').trim();
+        sendOtpBtn.disabled = true;
+        try {
+          const resp = await fetch('/api/form6/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              mobile: mobileVal,
+              email: emailVal,
+              name: (firstVal + ' ' + lastVal).trim() || 'New Voter Applicant',
+            }),
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ok) {
+            verifyOtpRow?.classList.add('open');
+            setOtpStatus(data.message, 'ok');
+            if (otpPreviewTag) {
+              otpPreviewTag.textContent = !data.anyLiveDelivered && data.previewOtp
+                ? '<%= t("প্রিভিউ OTP: ", "Preview OTP: ") %>' + data.previewOtp
+                : '';
+            }
+          } else {
+            setOtpStatus(data.message || '<%= t("OTP পাঠানো যায়নি।", "Failed to send OTP.") %>', 'err');
+          }
+        } catch {
+          setOtpStatus('<%= t("নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।", "Network error while sending OTP.") %>', 'err');
+        } finally {
+          sendOtpBtn.disabled = false;
+        }
+      });
+
+      verifyOtpBtn?.addEventListener('click', async () => {
+        const otpVal = String(otpInputEl?.value || '').trim();
+        verifyOtpBtn.disabled = true;
+        try {
+          const resp = await fetch('/api/form6/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ otp: otpVal }),
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ok) {
+            setOtpStatus('✓ ' + data.message, 'ok');
+            if (otpPreviewTag) otpPreviewTag.textContent = '';
+          } else {
+            setOtpStatus(data.message || '<%= t("ভুল OTP কোড।", "Invalid OTP code.") %>', 'err');
+          }
+        } catch {
+          setOtpStatus('<%= t("OTP যাচাই করা যায়নি।", "Could not verify OTP.") %>', 'err');
+        } finally {
+          verifyOtpBtn.disabled = false;
+        }
+      });
+
+      // Refresh Captcha from server
+      const captchaBox = document.getElementById('captchaCodeBox');
+      document.getElementById('refreshCaptchaBtn')?.addEventListener('click', async () => {
+        try {
+          const resp = await fetch('/api/captcha/refresh', { credentials: 'same-origin' });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.code) {
+              captchaBox.textContent = data.code;
+              const inp = document.getElementById('f6_captcha');
+              if (inp) inp.value = '';
+            }
+          }
+        } catch {
+          // ignore network hiccup
+        }
+      });
+
+      // Guidelines modal
+      const guidelinesModal = document.getElementById('guidelinesModal');
+      document.getElementById('openGuidelinesBtn')?.addEventListener('click', () => guidelinesModal.classList.add('open'));
+      document.getElementById('closeGuidelinesBtn')?.addEventListener('click', () => guidelinesModal.classList.remove('open'));
+      document.getElementById('okGuidelinesBtn')?.addEventListener('click', () => guidelinesModal.classList.remove('open'));
+
+      // Preview & Submit validation + modal
+      const previewModal = document.getElementById('previewModal');
+      const previewTable = document.getElementById('previewTableBody');
+
+      function showValidationError(msg, focusEl) {
+        alertBox.textContent = msg;
+        alertBox.style.display = 'block';
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (focusEl) {
+          focusEl.classList.add('invalid');
+          focusEl.focus();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '—')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function validateAndOpenPreview() {
+        alertBox.style.display = 'none';
+        form.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+
+        const requiredChecks = [
+          { id: 'f6_constituency', label: '<%= t("বিধানসভা কেন্দ্র (Section A)", "Assembly Constituency (Section A)") %>' },
+          { id: 'f6_district', label: '<%= t("জেলা (Section A)", "District (Section A)") %>' },
+          { id: 'f6_firstname', label: '<%= t("প্রথম নাম (Section B)", "First Name (Section B)") %>' },
+          { id: 'f6_lastname', label: '<%= t("পদবি (Section B)", "Surname (Section B)") %>' },
+          { id: 'f6_photo', label: '<%= t("পাসপোর্ট ছবি আপলোড (Section B)", "Passport Photograph Upload (Section B)") %>' },
+          { id: 'f6_relative_name', label: '<%= t("অভিভাবকের নাম (Section C)", "Relative Name (Section C)") %>' },
+          { id: 'f6_mobile', label: '<%= t("মোবাইল নম্বর (Section D)", "Mobile Number (Section D)") %>' },
+          { id: 'f6_email', label: '<%= t("ইমেইল আইডি (Section D)", "Email ID (Section D)") %>' },
+          { id: 'f6_aadhaar', label: '<%= t("১২-অঙ্কের আধার নম্বর (Section E)", "12-digit Aadhaar Number (Section E)") %>' },
+          { id: 'f6_dob', label: '<%= t("জন্মতারিখ (Section G)", "Date of Birth (Section G)") %>' },
+          { id: 'f6_birth_place', label: '<%= t("জন্মস্থান (Section G)", "Place of Birth (Section G)") %>' },
+          { id: 'f6_dob_doc_ref', label: '<%= t("জন্ম প্রমাণপত্র নম্বর (Section G)", "DOB Proof Reference No (Section G)") %>' },
+          { id: 'f6_dob_file', label: '<%= t("জন্মের প্রমাণপত্র ফাইল আপলোড (Section G)", "DOB Proof File Upload (Section G)") %>' },
+          { id: 'f6_house', label: '<%= t("বাড়ি নম্বর (Section H)", "House No (Section H)") %>' },
+          { id: 'f6_street', label: '<%= t("রাস্তা / এলাকা (Section H)", "Street / Area (Section H)") %>' },
+          { id: 'f6_city', label: '<%= t("গ্রাম / শহর (Section H)", "Village / Town (Section H)") %>' },
+          { id: 'f6_po', label: '<%= t("ডাকঘর (Section H)", "Post Office (Section H)") %>' },
+          { id: 'f6_tehsil', label: '<%= t("তহশিল / ব্লক (Section H)", "Tehsil / Block (Section H)") %>' },
+          { id: 'f6_pin', label: '<%= t("৬-অঙ্কের পিন কোড (Section H)", "6-digit PIN Code (Section H)") %>' },
+          { id: 'f6_addr_doc_ref', label: '<%= t("ঠিকানার প্রমাণপত্র নম্বর (Section H)", "Address Proof Ref No (Section H)") %>' },
+          { id: 'f6_addr_file', label: '<%= t("ঠিকানার প্রমাণপত্র ফাইল আপলোড (Section H)", "Residence Proof File Upload (Section H)") %>' },
+          { id: 'f6_decl_place', label: '<%= t("ঘোষণাপত্রের স্থান (Section K)", "Declaration Place (Section K)") %>' },
+          { id: 'f6_captcha', label: '<%= t("ক্যাপচা কোড (Section L)", "Captcha Code (Section L)") %>' },
+        ];
+
+        for (const item of requiredChecks) {
+          const el = document.getElementById(item.id);
+          if (!el) continue;
+          const empty = el.type === 'file' ? !(el.files && el.files.length > 0) : !String(el.value || '').trim();
+          if (empty) {
+            showValidationError('<%= t("অনুগ্রহ করে বাধ্যতামূলক ঘরটি পূরণ করুন: ", "Please complete mandatory field: ") %>' + item.label, el);
+            return;
+          }
+        }
+
+        const aadhaarDigits = String(document.getElementById('f6_aadhaar').value || '').replace(/\D/g, '');
+        if (aadhaarDigits.length !== 12) {
+          showValidationError('<%= t("আধার নম্বর অবশ্যই ১২-অঙ্কের হতে হবে (Section E)।", "Aadhaar number must be exactly 12 digits (Section E).") %>', document.getElementById('f6_aadhaar'));
+          return;
+        }
+        const pinVal = String(document.getElementById('f6_pin').value || '').trim();
+        if (!/^\d{6}$/.test(pinVal)) {
+          showValidationError('<%= t("পিন কোড অবশ্যই ৬-অঙ্কের সংখ্যা হতে হবে (Section H)।", "PIN Code must be a 6-digit number (Section H).") %>', document.getElementById('f6_pin'));
+          return;
+        }
+        const declCheck = document.getElementById('f6_decl_accept');
+        if (!declCheck.checked) {
+          showValidationError('<%= t("জমা দেওয়ার আগে Section K-তে ঘোষণাপত্রের টিক চিহ্ন দিন।", "Please accept the statutory Declaration checkbox in Section K.") %>', declCheck);
+          return;
+        }
+        const captchaVal = String(document.getElementById('f6_captcha').value || '').trim().toUpperCase();
+        const expectedCap = String(captchaBox.textContent || '').trim().toUpperCase();
+        if (captchaVal !== expectedCap) {
+          showValidationError('<%= t("ক্যাপচা কোড মেলেনি। Section L-এ প্রদর্শিত কোডটি সঠিকভাবে লিখুন।", "Captcha code does not match. Please enter the exact code shown in Section L.") %>', document.getElementById('f6_captcha'));
+          return;
+        }
+
+        const relType = form.querySelector('input[name="relative_type"]:checked')?.value || 'Father';
+        const gender = form.querySelector('input[name="gender"]:checked')?.value || 'Male';
+        const photoFile = document.getElementById('f6_photo').files[0]?.name || '—';
+        const dobFile = document.getElementById('f6_dob_file').files[0]?.name || '—';
+        const addrFile = document.getElementById('f6_addr_file').files[0]?.name || '—';
+
+        const rows = [
+          ['A. State / District / AC', `${document.getElementById('f6_state').value} / ${document.getElementById('f6_district').value} / ${document.getElementById('f6_constituency').value}`],
+          ['B. Applicant Name', `${document.getElementById('f6_firstname').value} ${document.getElementById('f6_lastname').value}`],
+          ['B. Uploaded Photo', photoFile],
+          ['C. Relative Details', `${relType}: ${document.getElementById('f6_relative_name').value}`],
+          ['D. Mobile & Email', `${document.getElementById('f6_mobile').value} | ${document.getElementById('f6_email').value}`],
+          ['E. Aadhaar (Masked)', `XXXX-XXXX-${aadhaarDigits.slice(-4)}`],
+          ['F. Gender', gender],
+          ['G. Date & Place of Birth', `${document.getElementById('f6_dob').value} (${document.getElementById('f6_birth_place').value})`],
+          ['G. Age Proof Uploaded', `${document.getElementById('f6_dob_doc_type').value} [${document.getElementById('f6_dob_doc_ref').value}] — ${dobFile}`],
+          ['H. Present Address', `${document.getElementById('f6_house').value}, ${document.getElementById('f6_street').value}, ${document.getElementById('f6_city').value}, PO: ${document.getElementById('f6_po').value}, ${document.getElementById('f6_tehsil').value} - ${pinVal}`],
+          ['H. Residence Proof Uploaded', `${document.getElementById('f6_addr_doc_type').value} [${document.getElementById('f6_addr_doc_ref').value}] — ${addrFile}`],
+          ['K. Declaration', `${document.getElementById('f6_decl_place').value} (${document.getElementById('f6_decl_date').value}) — Accepted`],
+        ];
+
+        previewTable.innerHTML = rows
+          .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
+          .join('');
+        previewModal.classList.add('open');
+      }
+
+      document.getElementById('sidebarPreviewBtn')?.addEventListener('click', validateAndOpenPreview);
+      document.getElementById('inlinePreviewBtn')?.addEventListener('click', validateAndOpenPreview);
+      document.getElementById('closePreviewBtn')?.addEventListener('click', () => previewModal.classList.remove('open'));
+      document.getElementById('keepEditingBtn')?.addEventListener('click', () => previewModal.classList.remove('open'));
+      document.getElementById('confirmFinalSubmitBtn')?.addEventListener('click', () => {
+        previewModal.classList.remove('open');
+        form.submit();
+      });
+    })();
+  </script>
+</body>
+</html>

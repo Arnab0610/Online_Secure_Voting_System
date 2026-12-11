@@ -1,0 +1,51 @@
+<%- include('partials/header', { pageTitle: 'Immutable Audit Logs' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'audit_logs' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Immutable Audit Logs <small>Tamper-Evident Administrative Ledger</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Audit Logs</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Security &amp; Action Ledger (<%= auditLogs.length %> entries)</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp</th>
+              <th>Actor Role</th>
+              <th>Event Description</th>
+              <th>IP Address</th>
+              <th>Client Agent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% auditLogs.forEach(function(log) { %>
+              <tr>
+                <td>#<%= log.id %></td>
+                <td><%= new Date(log.log_time).toLocaleString('en-IN') %></td>
+                <td><span class="label label-primary"><%= log.user_role %></span></td>
+                <td><strong><%= log.action %></strong></td>
+                <td><code><%= log.ip_address %></code></td>
+                <td style="font-size:12px; color:#666;"><%= log.user_agent %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

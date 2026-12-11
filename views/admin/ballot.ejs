@@ -1,0 +1,55 @@
+<%- include('partials/header', { pageTitle: 'Ballot Position' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'ballot' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Ballot Position <small>Reorder Ballot Slate Priority</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Ballot Position</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <% positions.forEach(function(pos, index) { %>
+      <div class="box box-solid box-primary">
+        <div class="box-header with-border">
+          <h3 class="box-title">#<%= pos.priority %> — <%= pos.description %> (Max Vote: <%= pos.max_vote %>)</h3>
+          <div class="btn-group">
+            <form method="POST" action="/admin/ballot-up" class="inline-form">
+              <input type="hidden" name="id" value="<%= pos.id %>">
+              <button type="submit" class="btn btn-default btn-xs" <%= index === 0 ? 'disabled' : '' %>>▲ Move Up</button>
+            </form>
+            <form method="POST" action="/admin/ballot-down" class="inline-form">
+              <input type="hidden" name="id" value="<%= pos.id %>">
+              <button type="submit" class="btn btn-default btn-xs" <%= index === positions.length - 1 ? 'disabled' : '' %>>▼ Move Down</button>
+            </form>
+          </div>
+        </div>
+        <div class="box-body">
+          <% const cands = candidatesByPos[pos.id] || []; %>
+          <% if (cands.length === 0) { %>
+            <p class="text-muted" style="margin:0;">No candidates assigned to this position yet.</p>
+          <% } else { %>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
+              <% cands.forEach(function(c) { %>
+                <div style="display:flex; align-items:center; gap:12px; padding:10px; border:1px solid #e4e7ec; border-radius:4px; background:#fafbfc;">
+                  <img src="/images/<%= c.photo || 'avatar-default.svg' %>" alt="<%= c.firstname %>" class="avatar-sq">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;"><%= c.firstname %> <%= c.lastname %></div>
+                    <div style="font-size:12px; color:#666;"><%= c.constituency %></div>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }); %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

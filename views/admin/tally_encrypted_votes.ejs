@@ -1,0 +1,133 @@
+<%- include('partials/header', { pageTitle: 'ভোট গণনা ও ফলাফল (Encrypted Vote Tally)' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'tally_encrypted_votes' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>ভোট গণনা ও ফলাফল <small>AES-256-CBC Encrypted Ballot Decryption &amp; Tally</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Tally Encrypted Votes</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">নির্বাচন ও নির্বাচনী কেন্দ্র নির্বাচন করুন (Select Election &amp; Constituency)</h3>
+      </div>
+      <div class="box-body">
+        <form method="GET" action="/admin/tally-encrypted-votes" class="row" style="align-items:flex-end;">
+          <div class="col-md-5" style="margin-bottom:0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="tally_election">Election (নির্বাচন)</label>
+              <select id="tally_election" name="election_id" class="form-control" required>
+                <% elections.forEach(function(el) { %>
+                  <option value="<%= el.id %>" <%= selectedElectionId === el.id ? 'selected' : '' %>>
+                    <%= el.title %> (<%= el.status.toUpperCase() %>)
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4" style="margin-bottom:0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="tally_const">Constituency (নির্বাচনী কেন্দ্র)</label>
+              <select id="tally_const" name="constituency" class="form-control" required>
+                <% constituencies.forEach(function(cn) { %>
+                  <option value="<%= cn %>" <%= selectedConstituency === cn ? 'selected' : '' %>><%= cn %></option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3" style="margin-bottom:0;">
+            <button type="submit" class="btn btn-success btn-block">ডিক্রিপ্ট ও গণনা করুন</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <% if (tally) { %>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="info-box">
+            <span class="info-box-icon bg-green">✓</span>
+            <div class="info-box-content">
+              <span class="info-box-text">Valid Decrypted Ballots</span>
+              <span class="info-box-number"><%= tally.totalValidVotes %></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-box">
+            <span class="info-box-icon <%= tally.invalidTamperedVotes > 0 ? 'bg-red' : 'bg-aqua' %>">🛡</span>
+            <div class="info-box-content">
+              <span class="info-box-text">Tampered / Rejected Blocks</span>
+              <span class="info-box-number"><%= tally.invalidTamperedVotes %></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-box">
+            <span class="info-box-icon bg-purple">★</span>
+            <div class="info-box-content">
+              <span class="info-box-text">Constituency</span>
+              <span class="info-box-number" style="font-size:15px;"><%= tally.constituency %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box box-success">
+        <div class="box-header with-border">
+          <h3 class="box-title">Official Decrypted Results — <%= tally.election ? tally.election.title : '' %> (<%= tally.constituency %>)</h3>
+        </div>
+        <div class="box-body table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Photo</th>
+                <th>Candidate &amp; Platform</th>
+                <th>Votes</th>
+                <th style="width:260px;">Vote Share (%)</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% tally.rows.forEach(function(r, idx) { %>
+                <tr>
+                  <td><strong>#<%= idx + 1 %></strong></td>
+                  <td><img src="/images/<%= r.photo || 'avatar-default.svg' %>" alt="<%= r.firstname %>" class="avatar-sq"></td>
+                  <td>
+                    <strong><%= r.firstname %> <%= r.lastname %></strong><br>
+                    <small class="text-muted"><%= r.platform %></small>
+                  </td>
+                  <td style="font-size:18px; font-weight:700;"><%= r.votes %></td>
+                  <td>
+                    <div class="progress" style="margin:0;">
+                      <div class="progress-bar <%= r.isWinner ? 'progress-bar-success' : 'progress-bar-info' %>" style="width: <%= Math.max(r.percentage, r.votes > 0 ? 12 : 4) %>%;">
+                        <%= r.percentage %>%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (r.isWinner) { %>
+                      <span class="label label-success" style="font-size:12.5px; padding:5px 10px;">★ LEADING / WINNER</span>
+                    <% } else { %>
+                      <span class="label label-default">CONTESTANT</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

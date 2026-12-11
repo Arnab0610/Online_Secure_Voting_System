@@ -1,0 +1,51 @@
+<%- include('partials/header', { pageTitle: 'Biometric Face Authentication Logs' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'voter_face_logs' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Biometric Face Logs <small>Voter Authentication Audit Trail</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Biometric Face Logs</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Captured Face &amp; OTP Verification Sessions (<%= faceLogs.length %>)</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Captured Photo</th>
+              <th>Voter EPIC</th>
+              <th>Match Distance Score</th>
+              <th>IP Address</th>
+              <th>Login Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% faceLogs.forEach(function(log) { %>
+              <tr>
+                <td>#<%= log.id %></td>
+                <td><img src="/images/<%= log.captured_photo || 'avatar-default.svg' %>" alt="Captured Face" class="avatar-sm"></td>
+                <td><code><%= log.voters_id %></code></td>
+                <td><span class="label label-success"><%= log.distance_score %></span></td>
+                <td><code><%= log.ip_address %></code></td>
+                <td><%= new Date(log.login_time).toLocaleString('en-IN') %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

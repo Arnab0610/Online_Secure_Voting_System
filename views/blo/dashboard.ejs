@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= t('বিএলও ভেরিফিকেশন ড্যাশবোর্ড — ভারতের নির্বাচন কমিশন', 'BLO Verification Dashboard — Election Commission of India') %></title>
+  <meta name="description" content="Booth Level Officer (BLO) Field Verification Dashboard for reviewing Form 6 New Voter Applications.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
+    .tricolor-bar { height: 4px; background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%); }
+    .topbar { background: #0f172a; color: #ffffff; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: #ffffff; text-decoration: none; font-size: 18px; font-weight: 700; white-space: nowrap; }
+    .brand img { width: 38px; height: 38px; }
+    .user-zone { display: flex; align-items: center; gap: 14px; }
+    .lang-switch { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .lang-btn { padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 700; color: #cbd5e1; text-decoration: none; white-space: nowrap; }
+    .lang-btn.active { background: #ffffff; color: #0f172a; }
+    .officer-meta { text-align: right; font-size: 13px; line-height: 1.3; }
+    .officer-meta strong { display: block; color: #ffffff; }
+    .officer-meta span { color: #fcd34d; font-size: 12px; }
+    .btn-logout { padding: 8px 16px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: #ffffff; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+    .btn-logout:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .container { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 24px 44px; }
+    .page-head { margin-bottom: 24px; }
+    .page-kicker { font-size: 12.5px; font-weight: 600; color: #b45309; margin-bottom: 4px; }
+    .page-head h1 { margin: 0 0 6px; font-size: 26px; color: #0f172a; }
+    .page-head p { margin: 0; font-size: 14px; color: #475569; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .officer-meta { display: none; } }
+    .stat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
+    .stat-label { font-size: 12.5px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .stat-value.amber { color: #b45309; }
+    .stat-value.blue { color: #1d4ed8; }
+    .stat-value.green { color: #047857; }
+    .alert-box { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 600; }
+    .alert-ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .alert-err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+    .panel-head { padding: 18px 22px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .panel-head h2 { margin: 0; font-size: 18px; color: #0f172a; }
+    .panel-sub { font-size: 13px; color: #64748b; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    th { background: #f8fafc; font-size: 12.5px; font-weight: 700; color: #475569; white-space: nowrap; }
+    .applicant-name { font-weight: 700; color: #0f172a; }
+    .meta-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #334155; }
+    .status-text { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+    .st-pending { color: #b45309; }
+    .st-blo { color: #1d4ed8; }
+    .st-ero { color: #047857; }
+    .st-rej { color: #b91c1c; }
+    .action-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .btn { padding: 7px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; border: none; white-space: nowrap; }
+    .btn-docs { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-approve { background: #047857; color: #ffffff; }
+    .btn-reject { background: #dc2626; color: #ffffff; }
+    dialog.doc-dialog { border: 1px solid #cbd5e1; border-radius: 12px; padding: 0; max-width: 560px; width: calc(100% - 32px); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35); }
+    dialog.doc-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
+    .dlg-head { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .dlg-head h3 { margin: 0; font-size: 16px; }
+    .dlg-body { padding: 18px 20px; max-height: 70vh; overflow-y: auto; }
+    .dlg-body img { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 14px; }
+    .dlg-foot { padding: 12px 20px; border-top: 1px solid #e2e8f0; text-align: right; }
+    .footer-note { text-align: center; padding: 14px 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="tricolor-bar"></div>
+  <header class="topbar">
+    <a href="/blo/dashboard" class="brand">
+      <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+      <span><%= t('বিএলও (BLO) ভেরিফিকেশন পোর্টাল', 'BLO Verification Portal') %></span>
+    </a>
+    <div class="user-zone">
+      <%- include('../partials/lang_toggle') %>
+      <div class="officer-meta">
+        <strong><%= bloUser.firstname %> <%= bloUser.lastname %></strong>
+        <span><%= t('বুথ লেভেল অফিসার', 'Booth Level Officer') %> &middot; <%= bloUser.username %></span>
+      </div>
+      <form method="POST" action="/blo/logout" style="margin:0;">
+        <button type="submit" class="btn-logout"><%= t('সাইন আউট', 'Sign Out') %></button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="page-kicker"><%= t('ধাপ ১ ফিল্ড ভেরিফিকেশন · ' + electionTitle, 'Stage 1 Field Verification · ' + electionTitle) %></div>
+      <h1><%= t('Form 6 নতুন ভোটার আবেদন যাচাইকরণ বোর্ড', 'Form 6 New Voter Verification Board') %></h1>
+      <p><%= t('বুথ লেভেল অফিসার হিসেবে আবেদনকারীর তথ্য ও নথিপত্র যাচাই করে অনুমোদন দিন এবং চূড়ান্ত EPIC তৈরির জন্য ERO-এর কাছে পাঠান।', 'Review applicant details and KYC proofs as Booth Level Officer, then approve and forward to ERO for EPIC issuance.') %></p>
+    </section>
+
+    <% if (success) { %>
+      <div class="alert-box alert-ok" role="status"><%= success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert-box alert-err" role="alert"><%= error %></div>
+    <% } %>
+
+    <section class="stats-grid" aria-label="<%= t('আবেদনের সারসংক্ষেপ', 'Application Summary') %>">
+      <div class="stat-card">
+        <div class="stat-label"><%= t('BLO যাচাই বাকি', 'Pending BLO Review') %></div>
+        <div class="stat-value amber"><%= stats.pendingBlo %></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><%= t('ERO-এর কাছে প্রেরিত', 'Forwarded to ERO') %></div>
+        <div class="stat-value blue"><%= stats.forwardedToEro %></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><%= t('চূড়ান্ত তালিকাভুক্ত', 'ERO Enrolled') %></div>
+        <div class="stat-value green"><%= stats.enrolledCount %></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><%= t('মোট Form 6 আবেদন', 'Total Form 6 Applications') %></div>
+        <div class="stat-value"><%= stats.total %></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><%= t('Form 6 আবেদন তালিকা', 'Form 6 Applications') %></h2>
+        <span class="panel-sub"><%= t('শুধুমাত্র ধাপ ১ (BLO Verification) অনুমোদন বা বাতিল করা যাবে', 'Stage 1 BLO field verification actions only') %></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><%= t('রেফারেন্স নম্বর', 'Ref No') %></th>
+              <th><%= t('আবেদনকারী', 'Applicant') %></th>
+              <th><%= t('কেন্দ্র ও পরিচয়পত্র', 'Constituency & NID') %></th>
+              <th><%= t('নথিপত্র', 'Documents') %></th>
+              <th><%= t('অবস্থা', 'Status') %></th>
+              <th><%= t('বিএলও অ্যাকশন', 'BLO Action') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% applications.forEach(function(app) { %>
+              <tr>
+                <td>
+                  <strong><%= app.ref_no %></strong>
+                  <% if (app.epic_no) { %>
+                    <div class="meta-sub">EPIC: <code><%= app.epic_no %></code></div>
+                  <% } %>
+                </td>
+                <td>
+                  <div class="applicant-name">
+                    <%= app.firstname %> <%= app.lastname %>
+                    <% if (app.firstname_bn) { %> (<%= app.firstname_bn %> <%= app.lastname_bn %>)<% } %>
+                  </div>
+                  <div class="meta-sub">Mob: <%= app.mobile %> &middot; <%= app.relative_type %>: <%= app.relative_name %></div>
+                </td>
+                <td>
+                  <div><%= app.constituency %></div>
+                  <div class="meta-sub"><code><%= app.nid_number %></code></div>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-docs" onclick="document.getElementById('blo-doc-<%= app.id %>').showModal()"><%= t('নথি দেখুন', 'View Docs') %></button>
+                </td>
+                <td>
+                  <% if (app.status === 'PENDING_BLO') { %>
+                    <span class="status-text st-pending"><%= t('BLO যাচাই বাকি', 'PENDING BLO') %></span>
+                  <% } else if (app.status === 'BLO_APPROVED') { %>
+                    <span class="status-text st-blo"><%= t('BLO অনুমোদিত', 'BLO APPROVED') %></span>
+                  <% } else if (app.status === 'ERO_APPROVED') { %>
+                    <span class="status-text st-ero"><%= t('ERO তালিকাভুক্ত', 'ERO APPROVED') %></span>
+                  <% } else { %>
+                    <span class="status-text st-rej"><%= app.status.replace('_', ' ') %></span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (app.status === 'PENDING_BLO') { %>
+                    <div class="action-row">
+                      <form method="POST" action="/blo/kyc-action" style="margin:0;">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-approve"><%= t('BLO অনুমোদন', 'BLO Approve') %></button>
+                      </form>
+                      <form method="POST" action="/blo/kyc-action" style="margin:0;">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn btn-reject"><%= t('বাতিল', 'Reject') %></button>
+                      </form>
+                    </div>
+                  <% } else if (app.status === 'BLO_APPROVED') { %>
+                    <span class="meta-sub"><%= t('ERO অনুমোদনের অপেক্ষায়', 'Awaiting ERO approval') %></span>
+                  <% } else if (app.status === 'ERO_APPROVED') { %>
+                    <span class="meta-sub"><%= t('ভোটার তালিকায় অন্তর্ভুক্ত', 'Enrolled in Electoral Roll') %></span>
+                  <% } else { %>
+                    <span class="meta-sub"><%= t('বাতিলকৃত', 'Rejected') %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <% applications.forEach(function(app) { %>
+      <dialog id="blo-doc-<%= app.id %>" class="doc-dialog">
+        <div class="dlg-head">
+          <h3><%= t('KYC নথি', 'KYC Documents') %> &mdash; <%= app.ref_no %> (<%= app.firstname %> <%= app.lastname %>)</h3>
+          <button type="button" class="btn btn-docs" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
+        </div>
+        <div class="dlg-body">
+          <% const dobSrc = assetUrl(app.dob_doc_file, '/images/doc-birth.svg'); const addrSrc = assetUrl(app.address_doc_file, '/images/doc-address.svg'); %>
+          <p><strong><%= t('জন্ম তারিখের প্রমাণপত্র', 'Date of Birth Proof') %><%= app.dob_doc_type ? ' (' + app.dob_doc_type + ')' : '' %>:</strong> <%= app.dob_doc_ref || '' %></p>
+          <% if (dobSrc.toLowerCase().endsWith('.pdf')) { %>
+            <p><a href="<%= dobSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-docs"><%= t('আপলোডকৃত PDF খুলুন', 'Open Uploaded PDF') %></a></p>
+          <% } else { %>
+            <img src="<%= dobSrc %>" alt="DOB Proof" referrerpolicy="no-referrer">
+          <% } %>
+          <p><strong><%= t('ঠিকানার প্রমাণপত্র', 'Residential Address Proof') %><%= app.address_doc_type ? ' (' + app.address_doc_type + ')' : '' %>:</strong> <%= app.address_doc_ref || '' %></p>
+          <% if (addrSrc.toLowerCase().endsWith('.pdf')) { %>
+            <p><a href="<%= addrSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-docs"><%= t('আপলোডকৃত PDF খুলুন', 'Open Uploaded PDF') %></a></p>
+          <% } else { %>
+            <img src="<%= addrSrc %>" alt="Address Proof" referrerpolicy="no-referrer">
+          <% } %>
+        </div>
+        <div class="dlg-foot">
+          <button type="button" class="btn btn-docs" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
+        </div>
+      </dialog>
+    <% }); %>
+  </main>
+
+  <footer class="footer-note">
+    <%= t('ভারতের নির্বাচন কমিশন — বিএলও ভেরিফিকেশন পোর্টাল © ২০২৬', 'Election Commission of India — Booth Level Officer Verification Portal © 2026') %>
+  </footer>
+</body>
+</html>

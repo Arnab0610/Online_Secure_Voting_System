@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= t('নাগরিক ভোটার সেবা পোর্টাল — ভারতের নির্বাচন কমিশন', 'Citizen Service Portal — Election Commission of India') %></title>
+  <meta name="description" content="Registered Voter Citizen Service Portal for Form 6, Form 6A, Form 7, Form 8, Form 6B Aadhaar Biometric Lock, Electoral Roll, NGRS, BLO Callback, and e-EPIC Download.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      font-size: 14px;
+    }
+
+    /* Purple Accessibility Strip matching voters.eci.gov.in */
+    .gov-utility-bar {
+      background: #5b21b6;
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 6px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gov-utility-left { font-weight: 700; letter-spacing: 0.02em; }
+    .gov-utility-right { display: inline-flex; align-items: center; gap: 6px; }
+    .font-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .font-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* White Main Header */
+    .portal-header {
+      background: #ffffff;
+      border-bottom: 1px solid #dbe4f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .portal-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .brand-link img { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand-title { font-size: 17px; font-weight: 800; color: #1e3a8a; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: #475569; font-weight: 600; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .lang-btn.active { background: #1d4ed8; color: #ffffff; }
+
+    /* User Dropdown Menu matching voters.eci.gov.in top-right */
+    .user-menu-wrap { position: relative; }
+    .user-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .user-menu-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .user-avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #1d4ed8;
+    }
+    .user-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      display: none;
+      z-index: 60;
+    }
+    .user-dropdown.open { display: block; }
+    .user-dd-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .user-dd-head strong { display: block; font-size: 13px; color: #0f172a; }
+    .user-dd-head span { display: block; font-size: 11.5px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+    .user-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .user-dd-item:hover { background: #f1f5f9; }
+    .user-dd-item.danger { color: #b91c1c; }
+    .user-dd-item.danger:hover { background: #fef2f2; }
+
+    /* Container */
+    .portal-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 18px auto 36px;
+      padding: 0 24px;
+    }
+
+    /* Flash Banners */
+    .alert-box {
+      padding: 13px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .alert-err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+    /* Voter Identity & Live Schedule Banner */
+    .voter-strip {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.18);
+    }
+    .voter-strip-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .voter-strip-photo {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      background: #ffffff;
+    }
+    .voter-strip h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .voter-strip-meta {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: #dbeafe;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .voter-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .evm-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .evm-pill-btn.live { background: #16a34a; color: #ffffff; border: 1px solid #4ade80; }
+    .evm-pill-btn.live:hover { background: #15803d; }
+    .evm-pill-btn.closed { background: rgba(15, 23, 42, 0.35); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.45); }
+
+    /* Signature 2-Column FORMS | SERVICES Grid matching voters.eci.gov.in */
+    .portal-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+    .portal-col-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .portal-col-header {
+      background: #1d4ed8;
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .portal-col-header h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .portal-col-header span {
+      font-size: 12px;
+      color: #dbeafe;
+      font-weight: 600;
+    }
+    .portal-cards-stack {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* Pastel Color-Coded Action Cards (exact voters.eci.gov.in palette) */
+    .eci-card {
+      border-radius: 10px;
+      padding: 15px 16px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .eci-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+    .eci-card-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .eci-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+    .eci-card-body h3 {
+      margin: 0 0 3px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .eci-card-body p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .eci-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: flex-end;
+    }
+    .eci-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .eci-btn-sm-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #15803d;
+    }
+    .eci-btn-sm-link:hover { text-decoration: underline; }
+
+    /* Pastel Card Color Variants matching video */
+    .card-pink { background: #fdf2f8; border-color: #fbcfe8; }
+    .card-pink .eci-card-icon, .card-pink .eci-btn { background: #db2777; }
+    .card-pink .eci-btn:hover { background: #be185d; }
+
+    .card-cyan { background: #ecfeff; border-color: #a5f3fc; }
+    .card-cyan .eci-card-icon, .card-cyan .eci-btn { background: #0891b2; }
+    .card-cyan .eci-btn:hover { background: #0e7490; }
+
+    .card-red { background: #fef2f2; border-color: #fecaca; }
+    .card-red .eci-card-icon, .card-red .eci-btn { background: #dc2626; }
+    .card-red .eci-btn:hover { background: #b91c1c; }
+
+    .card-green { background: #f0fdf4; border-color: #bbf7d0; }
+    .card-green .eci-card-icon, .card-green .eci-btn { background: #15803d; }
+    .card-green .eci-btn:hover { background: #166534; }
+
+    .card-indigo { background: #eef2ff; border-color: #c7d2fe; }
+    .card-indigo .eci-card-icon, .card-indigo .eci-btn { background: #4338ca; }
+    .card-indigo .eci-btn:hover { background: #3730a3; }
+
+    .card-blue { background: #eff6ff; border-color: #bfdbfe; }
+    .card-blue .eci-card-icon, .card-blue .eci-btn { background: #1d4ed8; }
+    .card-blue .eci-btn:hover { background: #1e40af; }
+
+    .card-yellow { background: #fefce8; border-color: #fde68a; }
+    .card-yellow .eci-card-icon, .card-yellow .eci-btn { background: #ca8a04; }
+    .card-yellow .eci-btn:hover { background: #a16207; }
+
+    .card-peach { background: #fff7ed; border-color: #fed7aa; }
+    .card-peach .eci-card-icon, .card-peach .eci-btn { background: #ea580c; }
+    .card-peach .eci-btn:hover { background: #c2410c; }
+
+    /* Bottom Civic Sections (Updates + About ECI + Contact Us) */
+    .civic-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+    }
+    .civic-card {
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid #cbd5e1;
+    }
+    .civic-card.updates { background: #ecfdf5; border-color: #a7f3d0; }
+    .civic-card.about { background: #f5f3ff; border-color: #ddd6fe; }
+    .civic-card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: #0f172a; }
+    .updates-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .updates-list li {
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .contact-strip {
+      margin-top: 22px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .contact-strip h4 { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: #92400e; }
+    .contact-strip p { margin: 0; font-size: 12.5px; color: #451a03; line-height: 1.5; }
+
+    /* Sub-Service Workspace Card */
+    .subview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .back-portal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e3a8a;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-portal-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+
+    .subview-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .subview-head {
+      background: #dff0fb;
+      border-bottom: 1px solid #bae0f7;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .subview-head h2 { margin: 0; font-size: 16.5px; font-weight: 800; color: #0c4a6e; }
+    .subview-head p { margin: 3px 0 0; font-size: 12.5px; color: #334155; }
+    .subview-body { padding: 20px 22px; }
+
+    /* Forms inside Sub-Views */
+    .f-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; }
+    .f-full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: #1e40af; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.eci-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.eci-table th, table.eci-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.eci-table th { background: #f8fafc; color: #334155; font-weight: 800; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+
+    /* Digital e-EPIC Card */
+    .eepic-card {
+      max-width: 540px;
+      margin: 0 auto;
+      border: 2px solid #1e3a8a;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .eepic-top {
+      background: linear-gradient(90deg, #f97316 0%, #ffffff 50%, #16a34a 100%);
+      height: 6px;
+    }
+    .eepic-head {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eepic-head img { width: 34px; height: 34px; background: #ffffff; border-radius: 50%; padding: 3px; }
+    .eepic-body {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .eepic-photo {
+      width: 112px;
+      height: 136px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .eepic-meta { font-size: 12.5px; line-height: 1.65; }
+    .eepic-epic-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    /* FAQ Accordion inside NGRS */
+    .faq-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .faq-item summary {
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      background: #f8fafc;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    .faq-item p {
+      margin: 0;
+      padding: 10px 14px 12px;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.55;
+      background: #ffffff;
+    }
+
+    /* Logout Confirmation Modal matching video (01:25 - 01:27) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .logout-modal {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+    }
+    .logout-modal h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0f172a; }
+    .logout-modal p { margin: 0 0 20px; font-size: 13.5px; color: #475569; }
+    .logout-modal-actions { display: flex; justify-content: center; gap: 12px; }
+    .btn-logout-yes {
+      padding: 9px 26px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-logout-no {
+      padding: 9px 26px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .portal-footer {
+      background: #1e293b;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    @media (max-width: 920px) {
+      .portal-columns, .civic-bottom-grid, .contact-strip, .f-grid { grid-template-columns: 1fr; }
+      .portal-container { padding: 0 14px; }
+      .portal-header-inner, .gov-utility-bar { padding-left: 14px; padding-right: 14px; }
+      .eci-card { flex-direction: column; align-items: stretch; }
+      .eci-card-actions { align-items: stretch; }
+      .eci-btn { width: 100%; }
+      .eepic-body { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
+    @media print {
+      .gov-utility-bar, .portal-header, .subview-bar, .portal-footer, .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gov-utility-bar">
+    <div class="gov-utility-left">
+      <span><%= t('ভারতের নির্বাচন কমিশন — ভোটার সেবা পোর্টাল', 'ELECTION COMMISSION OF INDIA — VOTERS\' SERVICE PORTAL') %></span>
+    </div>
+    <div class="gov-utility-right">
+      <span><%= t('অক্ষরের মাপ:', 'Text Size:') %></span>
+      <button type="button" class="font-btn" id="fontDecBtn">A-</button>
+      <button type="button" class="font-btn" id="fontResetBtn">A</button>
+      <button type="button" class="font-btn" id="fontIncBtn">A+</button>
+    </div>
+  </div>
+
+  <header class="portal-header">
+    <div class="portal-header-inner">
+      <a href="/voter/services/dashboard" class="brand-link">
+        <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+        <div>
+          <div class="brand-title"><%= t('নাগরিক ভোটার সেবা পোর্টাল', 'Citizen Service Portal') %></div>
+          <div class="brand-sub"><%= t('ভারতের নির্বাচন কমিশন · ' + electionTitle, 'Election Commission of India · ' + electionTitle) %></div>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <%- include('partials/lang_toggle') %>
+        <div class="user-menu-wrap">
+          <button type="button" class="user-menu-btn" id="userMenuTrigger" aria-expanded="false">
+            <img src="<%= assetUrl(profileVoter.photo) %>" alt="Voter" class="user-avatar-sm" referrerpolicy="no-referrer">
+            <span><%= profileVoter.firstname %> <%= profileVoter.lastname %> &#9662;</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dd-head">
+              <strong><%= profileVoter.firstname %> <%= profileVoter.lastname %></strong>
+              <span><%= profileVoter.voters_id %></span>
+            </div>
+            <a href="/voter/services/dashboard?tab=profile" class="user-dd-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <%= t('প্রোফাইল (Profile)', 'Profile') %></a>
+            <a href="/voter/services/dashboard?tab=eepic" class="user-dd-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> <%= t('ই-এপিক কার্ড (e-EPIC)', 'e-EPIC Card') %></a>
+            <a href="/voter/services/dashboard?tab=track" class="user-dd-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> <%= t('আবেদনের অবস্থা', 'Track Applications') %></a>
+            <a href="/voter/services/dashboard?tab=alerts" class="user-dd-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <%= t('SMS ও ইমেইল অ্যালার্ট', 'SMS & Email Alerts') %> (<%= (voterNotifications || []).length %>)</a>
+            <button type="button" class="user-dd-item danger" id="openLogoutModalBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <%= t('লগ আউট (Log Out)', 'Log Out') %></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-container">
+    <% if (error) { %>
+      <div class="alert-box alert-err" role="alert"><%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert-box alert-ok" role="status"><%= success %></div>
+    <% } %>
+
+    <!-- Logged-In Voter Identity & Live Voting Window Strip -->
+    <section class="voter-strip">
+      <div class="voter-strip-id">
+        <img src="<%= assetUrl(profileVoter.photo) %>" alt="Voter Photo" class="voter-strip-photo" referrerpolicy="no-referrer">
+        <div>
+          <h1><%= profileVoter.firstname %> <%= profileVoter.lastname %></h1>
+          <div class="voter-strip-meta">
+            <span><strong>EPIC:</strong> <%= profileVoter.voters_id %></span>
+            <span><strong><%= t('কেন্দ্র:', 'AC:') %></strong> <%= profileVoter.constituency %></span>
+            <span><strong><%= t('আধার বায়োমেট্রিক লক:', 'Biometric Lock:') %></strong>
+              <%= profileVoter.biometric_lock_enabled !== false ? t('সক্রিয় (ON)', 'ACTIVE') : t('বন্ধ (OFF)', 'OFF') %>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="voter-strip-actions">
+        <% if (scheduleState.isOpen && scheduleState.activeElection) { %>
+          <a href="/voter/login?epic=<%= encodeURIComponent(profileVoter.voters_id) %>" class="evm-pill-btn live">
+            &#9679; <%= t('ডিজিটাল EVM ভোটদান খোলা — ভোট দিন', 'Digital EVM Voting LIVE — Cast Vote') %>
+          </a>
+        <% } else { %>
+          <span class="evm-pill-btn closed">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <%= t('ভোটিং শিডিউল বর্তমানে বন্ধ (OFF)', 'Voting Schedule Currently OFF') %>
+          </span>
+        <% } %>
+      </div>
+    </section>
+
+    <% if (activeTab === 'portal' || activeTab === 'overview') { %>
+      <!-- MAIN CITIZEN SERVICE PORTAL HOME (Exact 2-Column FORMS | SERVICES Design) -->
+      <div class="portal-columns">
+        <!-- LEFT COLUMN: FORMS -->
+        <section class="portal-col-box" aria-label="<%= t('ভোটার ফর্মসমূহ', 'Voter Forms') %>">
+          <div class="portal-col-header">
+            <h2><%= t('ফর্মসমূহ (FORMS)', 'FORMS') %></h2>
+            <span><%= t('নতুন নিবন্ধন, সংশোধন ও সংযুক্তি', 'Registration, Correction & Linking') %></span>
+          </div>
+          <div class="portal-cards-stack">
+            <!-- Form 6 (Pink) -->
+            <article class="eci-card card-pink">
+              <div class="eci-card-left">
+                <div class="eci-card-icon">F6</div>
+                <div class="eci-card-body">
+                  <h3><%= t('নতুন ভোটার নিবন্ধন (Form 6)', 'New registration for general electors') %></h3>
+                  <p><%= t('নতুন ভোটার হিসেবে তালিকাভুক্তি ও বাধ্যতামূলক KYC নথিপত্র আপলোডের জন্য ফর্ম ৬ পূরণ করুন।', 'Fill Form 6 (Sections A–L) if you are 18 years or above and enrolling for the first time.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/register/new" class="eci-btn"><%= t('ফর্ম ৬ পূরণ করুন', 'Fill Form 6') %></a>
+              </div>
+            </article>
+
+            <!-- Form 6A (Cyan) -->
+            <article class="eci-card card-cyan">
+              <div class="eci-card-left">
+                <div class="eci-card-icon">6A</div>
+                <div class="eci-card-body">
+                  <h3><%= t('প্রবাসী ভারতীয় ভোটার নিবন্ধন (Form 6A)', 'New registration for overseas (NRI) electors') %></h3>
+                  <p><%= t('বিদেশে বসবাসকারী ভারতীয় নাগরিকদের ভোটার তালিকায় নাম নথিভুক্ত করার জন্য ফর্ম ৬এ।', 'Fill Form 6A if you are a citizen of India residing outside India and hold an Indian passport.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=form6a" class="eci-btn"><%= t('ফর্ম ৬এ পূরণ করুন', 'Fill Form 6A') %></a>
+              </div>
+            </article>
+
+            <!-- Form 7 (Red) -->
+            <article class="eci-card card-red">
+              <div class="eci-card-left">
+                <div class="eci-card-icon">F7</div>
+                <div class="eci-card-body">
+                  <h3><%= t('নাম বাদ দেওয়া বা আপত্তি (Form 7)', 'Objection for proposed inclusion / Deletion of name') %></h3>
+                  <p><%= t('স্থানান্তর, মৃত্যু বা দ্বৈত এন্ট্রির কারণে ভোটার তালিকা থেকে নাম বাদ দেওয়ার আবেদন।', 'Fill Form 7 to request deletion of name in existing electoral roll or object to inclusion.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=form7" class="eci-btn"><%= t('ফর্ম ৭ পূরণ করুন', 'Fill Form 7') %></a>
+              </div>
+            </article>
+
+            <!-- Form 8 (Green) -->
+            <article class="eci-card card-green">
+              <div class="eci-card-left">
+                <div class="eci-card-icon">F8</div>
+                <div class="eci-card-body">
+                  <h3><%= t('তথ্য সংশোধন ও ঠিকানা পরিবর্তন (Form 8)', 'Shifting of residence / Correction of entries / KYC') %></h3>
+                  <p><%= t('ব্যক্তিগত বিবরণ, বাসস্থানের ঠিকানা এবং স্ব-প্রত্যয়িত KYC নথিপত্র ও ছবি আপডেট করুন।', 'Fill Form 8 to correct personal details, shift residence, or upload updated KYC documents.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=form8" class="eci-btn"><%= t('ফর্ম ৮ পূরণ করুন', 'Fill Form 8') %></a>
+                <a href="/voter/services/dashboard?tab=documents" class="eci-btn-sm-link"><%= t('KYC নথি আপলোড →', 'Upload KYC Docs →') %></a>
+              </div>
+            </article>
+
+            <!-- Form 6B (Indigo) -->
+            <article class="eci-card card-indigo">
+              <div class="eci-card-left">
+                <div class="eci-card-icon">6B</div>
+                <div class="eci-card-body">
+                  <h3><%= t('আধার সংযুক্তি ও বায়োমেট্রিক লক (Form 6B)', 'Aadhaar collection & Biometric Lock protection') %></h3>
+                  <p><%= t('১২-অঙ্কের আধার নম্বর লিংক করুন এবং ডিজিটাল ইভিএম লগইনের বায়োমেট্রিক লক নিয়ন্ত্রণ করুন।', 'Link 12-digit Aadhaar number and manage Biometric Lock for Digital EVM ballot security.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=biometric" class="eci-btn"><%= t('ফর্ম ৬বি খুলুন', 'Fill Form 6B') %></a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: SERVICES -->
+        <section class="portal-col-box" aria-label="<%= t('ভোটার সেবাসমূহ', 'Voter Services') %>">
+          <div class="portal-col-header">
+            <h2><%= t('সেবাসমূহ (SERVICES)', 'SERVICES') %></h2>
+            <span><%= t('অনুসন্ধান, ডাউনলোড ও অভিযোগ প্রতিকার', 'Search, Download & Grievance Redressal') %></span>
+          </div>
+          <div class="portal-cards-stack">
+            <!-- Download Electoral Roll (Blue) -->
+            <article class="eci-card card-blue">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('ভোটার তালিকা ডাউনলোড (Electoral Roll)', 'Download Electoral Roll') %></h3>
+                  <p><%= t('রাজ্য ও বিধানসভা কেন্দ্র অনুযায়ী যাচাইকৃত ভোটার তালিকা দেখুন ও প্রিন্ট করুন।', 'View and print the published electoral roll by state and assembly constituency.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=roll" class="eci-btn"><%= t('তালিকা দেখুন', 'Open Roll') %></a>
+              </div>
+            </article>
+
+            <!-- NGRS Register Complaint / Share Suggestion (Blue) -->
+            <article class="eci-card card-blue">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('অভিযোগ নথিভুক্ত / পরামর্শ দিন (NGRS)', 'Register Complaint / Share Suggestion') %></h3>
+                  <p><%= t('জাতীয় অভিযোগ প্রতিকার ব্যবস্থায় (NGRS) অভিযোগ জানান, ট্র্যাক করুন ও FAQ পড়ুন।', 'National Grievance Redressal System for filing election complaints, suggestions & FAQs.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=ngrs" class="eci-btn"><%= t('অভিযোগ জানান', 'Open NGRS') %></a>
+              </div>
+            </article>
+
+            <!-- Track Application Status (Yellow/Cream) -->
+            <article class="eci-card card-yellow">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('আবেদনের অবস্থা ট্র্যাক করুন', 'Track Application Status') %></h3>
+                  <p><%= t('আপনার জমা দেওয়া ফর্ম ৬, ৬এ, ৭, ৮, ৬বি ও অভিযোগের বর্তমান স্ট্যাটাস দেখুন।', 'Track live status of your submitted Form 6, 6A, 7, 8, 6B, BLO calls & NGRS records.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=track" class="eci-btn"><%= t('ট্র্যাক করুন', 'Track Status') %> (<%= serviceRequests.length + voterApplications.length %>)</a>
+              </div>
+            </article>
+
+            <!-- Book a Call with BLO (Peach) -->
+            <article class="eci-card card-peach">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('বিএলও (BLO)-এর সাথে কল বুক করুন', 'Book a Call with BLO') %></h3>
+                  <p><%= t('আপনার বুথ লেভেল অফিসারের সাথে সরাসরি ফোনে কথা বলার জন্য কলব্যাক বুক করুন।', 'Request a callback from your assigned Booth Level Officer using your EPIC or Form Ref.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=blo" class="eci-btn"><%= t('কল বুক করুন', 'Book Call') %></a>
+              </div>
+            </article>
+
+            <!-- E-EPIC Download (Cyan) -->
+            <article class="eci-card card-cyan">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('ই-এপিক ডাউনলোড (E-EPIC Download)', 'E-EPIC Download') %></h3>
+                  <p><%= t('আপনার ডিজিটাল ভোটার আইডি কার্ড (e-EPIC) প্রিভিউ ও প্রিন্ট / ডাউনলোড করুন।', 'Get digital version of your Electoral Photo Identity Card with polling booth details.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=eepic" class="eci-btn"><%= t('e-EPIC দেখুন', 'Download e-EPIC') %></a>
+              </div>
+            </article>
+
+            <!-- Search Your Name in Voter List (Pink) -->
+            <article class="eci-card card-pink">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('ভোটার তালিকায় আপনার নাম খুঁজুন', 'Search in Electoral Roll') %></h3>
+                  <p><%= t('EPIC নম্বর বা নাম দিয়ে ভোটার তালিকা, পার্ট নম্বর ও ভোটকেন্দ্র যাচাই করুন।', 'Search by EPIC number or name to confirm your polling station and electoral roll part.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=search" class="eci-btn"><%= t('নাম খুঁজুন', 'Search Name') %></a>
+              </div>
+            </article>
+
+            <!-- Live SMS & Email Alerts History (Indigo) -->
+            <article class="eci-card card-indigo">
+              <div class="eci-card-left">
+                <div class="eci-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+                <div class="eci-card-body">
+                  <h3><%= t('লাইভ মোবাইল SMS ও ইমেইল অ্যালার্ট', 'Live Mobile SMS & Email Alerts') %></h3>
+                  <p><%= t('আপনার মোবাইলে ও ইমেইলে পাঠানো সমস্ত OTP, ফর্ম সাবমিশন ও প্রোফাইল আপডেট কনফার্মেশন দেখুন।', 'View every OTP, form submission, KYC upload, and profile update confirmation sent to your mobile & email.') %></p>
+                </div>
+              </div>
+              <div class="eci-card-actions">
+                <a href="/voter/services/dashboard?tab=alerts" class="eci-btn"><%= t('অ্যালার্ট দেখুন', 'View Alerts') %> (<%= (voterNotifications || []).length %>)</a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Civic Sections (Updates + About ECI + Contact Us) -->
+      <div class="civic-bottom-grid">
+        <section class="civic-card updates">
+          <h3><%= t('নির্বাচন সংক্রান্ত আপডেট (Updates)', 'Election Updates & Schedule') %></h3>
+          <ul class="updates-list">
+            <% elections.forEach(function(el) { %>
+              <li>
+                <div>
+                  <strong><%= el.title %></strong>
+                  <div style="font-size:11.5px;color:#475569;"><%= new Date(el.start_time).toLocaleString() %> &rarr; <%= new Date(el.end_time).toLocaleString() %></div>
+                </div>
+                <span class="badge <%= el.status === 'live' ? 'badge-ok' : (el.status === 'scheduled' ? 'badge-info' : 'badge-warn') %>"><%= el.status.toUpperCase() %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </section>
+
+        <section class="civic-card about">
+          <h3><%= t('ভারতের নির্বাচন কমিশন সম্পর্কে (About ECI)', 'About Election Commission of India') %></h3>
+          <p style="margin:0 0 10px;font-size:13px;line-height:1.65;color:#334155;">
+            <%= t(
+              'ভারতের নির্বাচন কমিশন একটি স্বায়ত্তশাসিত সাংবিধানিক কর্তৃপক্ষ যা ভারতে অবাধ, নিরপেক্ষ ও সুরক্ষিত নির্বাচন পরিচালনার জন্য দায়বদ্ধ। নাগরিক ভোটার সেবা পোর্টালের মাধ্যমে নিবন্ধিত ভোটাররা ঘরে বসেই সমস্ত ফর্ম ও ভোটার সেবা গ্রহণ করতে পারবেন।',
+              'The Election Commission of India is an autonomous constitutional authority responsible for administering Union and State election processes in India. Through the Citizen Service Portal, electors can submit statutory forms, manage KYC documents, link Aadhaar Biometric Lock, and download their Digital e-EPIC.'
+            ) %>
+          </p>
+          <div style="font-size:12.5px;font-weight:700;color:#4c1d95;">
+            <%= t('দায়িত্বপ্রাপ্ত বিএলও:', 'Assigned BLO:') %>
+            <%= assignedBlo ? `${assignedBlo.firstname} ${assignedBlo.lastname}` : 'Ramesh Kumar (BLO)' %> ·
+            <%= profileVoter.polling_station || 'Primary Polling Station' %>
+          </div>
+        </section>
+      </div>
+
+      <section class="contact-strip">
+        <div>
+          <h4><%= t('ভোটার হেল্পলাইন (Voter Helpline)', 'Voter Helpline') %></h4>
+          <p><strong>1950</strong> (Toll-Free · 24x7 National Contact Centre)</p>
+        </div>
+        <div>
+          <h4><%= t('নির্বাচন সদন (Headquarters)', 'Contact Address') %></h4>
+          <p>Nirvachan Sadan, Ashoka Road, New Delhi — 110001</p>
+        </div>
+        <div>
+          <h4><%= t('অভিযোগ ও ইমেইল (Support Email)', 'Official Support') %></h4>
+          <p>complaints@eci.gov.in · <%= t('নাগরিক সেবা পোর্টাল', 'Citizen Service Portal') %></p>
+        </div>
+      </section>
+
+    <% } else { %>
+      <!-- DEDICATED INTERACTIVE SUB-SERVICE WORKSPACE -->
+      <div class="subview-bar">
+        <a href="/voter/services/dashboard" class="back-portal-btn">&larr; <%= t('নাগরিক ভোটার সেবা পোর্টালে ফিরুন', 'Back to Citizen Service Portal') %></a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/voter/register/new" class="back-portal-btn"><%= t('ফর্ম ৬', 'Form 6') %></a>
+          <a href="/voter/services/dashboard?tab=form8" class="back-portal-btn"><%= t('ফর্ম ৮', 'Form 8') %></a>
+          <a href="/voter/services/dashboard?tab=eepic" class="back-portal-btn">e-EPIC</a>
+          <a href="/voter/services/dashboard?tab=track" class="back-portal-btn"><%= t('ট্র্যাক স্ট্যাটাস', 'Track Status') %></a>
+          <a href="/voter/services/dashboard?tab=alerts" class="back-portal-btn"><%= t('SMS ও ইমেইল অ্যালার্ট', 'SMS & Email Alerts') %></a>
+        </div>
+      </div>
+
+      <% if (activeTab === 'form6a') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ফর্ম ৬এ — প্রবাসী ভারতীয় ভোটার নিবন্ধন (Form 6A NRI)', 'Form 6A — Application for Inclusion of Name by Overseas Elector') %></h2>
+              <p><%= t('বিদেশে বসবাসকারী ভারতীয় পাসপোর্টধারী নাগরিকদের জন্য আবেদন', 'For Indian citizens residing abroad holding a valid Indian Passport') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/form6a-submit" class="f-grid">
+              <div class="field">
+                <label><%= t('ভারতীয় পাসপোর্ট নম্বর *', 'Indian Passport Number *') %></label>
+                <input name="passport_number" type="text" required placeholder="e.g. Z4829104">
+              </div>
+              <div class="field">
+                <label><%= t('বর্তমানে বসবাসের দেশ *', 'Country of Current Residence *') %></label>
+                <input name="overseas_country" type="text" required placeholder="e.g. United Kingdom / UAE / USA">
+              </div>
+              <div class="field">
+                <label><%= t('ভারতের বিধানসভা কেন্দ্র *', 'Assembly Constituency in India *') %></label>
+                <select name="constituency" required>
+                  <% constituencies.forEach(function(ac) { %>
+                    <option value="<%= ac %>" <%= ac === profileVoter.constituency ? 'selected' : '' %>><%= ac %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="field f-full">
+                <label><%= t('বিদেশের পূর্ণ আবাসিক ঠিকানা *', 'Complete Overseas Residential Address *') %></label>
+                <textarea name="overseas_address" required placeholder="Street, City, Postal Code, Country"></textarea>
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary"><%= t('ফর্ম ৬এ জমা দিন', 'Submit Form 6A Application') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'form7') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ফর্ম ৭ — নাম বাদ দেওয়া বা অন্তর্ভুক্তিতে আপত্তি (Form 7)', 'Form 7 — Application for Objection to Proposed Inclusion / Deletion of Name') %></h2>
+              <p><%= t('ভোটার তালিকা থেকে নাম বাদ দেওয়া বা আপত্তি জানানোর আনুষ্ঠানিক আবেদন', 'Statutory request under Registration of Electors Rules, 1960') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/form7-submit" class="f-grid">
+              <div class="field">
+                <label><%= t('আবেদনের ধরন *', 'Application For *') %></label>
+                <select name="application_for" required>
+                  <option value="Self"><%= t('নিজের নাম বাদ দেওয়া (Self Deletion)', 'Self (Request Deletion of Own Name)') %></option>
+                  <option value="Other Elector"><%= t('অন্য ভোটারের নাম বাদ (Other Elector)', 'Other Elector (Deletion Request)') %></option>
+                  <option value="Objection to Inclusion"><%= t('প্রস্তাবিত অন্তর্ভুক্তিতে আপত্তি (Objection)', 'Objection to Proposed Inclusion') %></option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('সংশ্লিষ্ট EPIC নম্বর *', 'Target Elector EPIC Number *') %></label>
+                <input name="target_epic" type="text" required value="<%= profileVoter.voters_id %>">
+              </div>
+              <div class="field">
+                <label><%= t('কারণ নির্বাচন করুন *', 'Reason for Deletion / Objection *') %></label>
+                <select name="deletion_reason" required>
+                  <option value="Permanently Shifted"><%= t('স্থায়ীভাবে অন্যত্র স্থানান্তরিত (Permanently Shifted)', 'Permanently Shifted') %></option>
+                  <option value="Duplicate Entry"><%= t('একাধিকবার নাম নথিভুক্ত (Already Enrolled / Duplicate)', 'Duplicate Entry') %></option>
+                  <option value="Expired"><%= t('মৃত্যুজনিত কারণে নাম বাদ (Expired)', 'Expired') %></option>
+                  <option value="Not Ordinarily Resident"><%= t('সাধারণ বাসিন্দা নন (Not Ordinarily Resident)', 'Not Ordinarily Resident') %></option>
+                </select>
+              </div>
+              <div class="field f-full">
+                <label><%= t('অতিরিক্ত বিবরণ / মন্তব্য', 'Additional Remarks') %></label>
+                <textarea name="remarks" placeholder="<%= t('প্রয়োজনীয় তথ্য লিখুন...', 'Enter supporting details...') %>"></textarea>
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary" style="background:#dc2626;"><%= t('ফর্ম ৭ জমা দিন', 'Submit Form 7') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'form8') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ফর্ম ৮ — ব্যক্তিগত বিবরণ ও ঠিকানা সংশোধন (Form 8)', 'Form 8 — Correction of Entries & Shifting of Residence') %></h2>
+              <p><%= t('সমস্ত পরিবর্তন সরাসরি ডেটাবেসে সংরক্ষিত হয় এবং ট্র্যাকিং রেফারেন্স তৈরি হয়', 'Updates persist immediately to your verified voter record with a tracking reference') %></p>
+            </div>
+            <a href="/voter/services/dashboard?tab=documents" class="btn-primary" style="background:#15803d;"><%= t('KYC নথিপত্র আপলোড →', 'Upload KYC Documents →') %></a>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/update-profile" class="f-grid">
+              <div class="field">
+                <label><%= t('মোবাইল নম্বর', 'Mobile Number') %></label>
+                <input name="phone" type="tel" value="<%= profileVoter.phone || '' %>" required>
+              </div>
+              <div class="field">
+                <label><%= t('ইমেইল আইডি', 'Email Address') %></label>
+                <input name="email" type="email" value="<%= profileVoter.email || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('জন্মতারিখ', 'Date of Birth') %></label>
+                <input name="dob" type="date" value="<%= profileVoter.dob || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('জন্মস্থান', 'Place of Birth') %></label>
+                <input name="birth_place" type="text" value="<%= profileVoter.birth_place || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('লিঙ্গ', 'Gender') %></label>
+                <select name="gender">
+                  <option value="Male" <%= profileVoter.gender === 'Male' ? 'selected' : '' %>>Male</option>
+                  <option value="Female" <%= profileVoter.gender === 'Female' ? 'selected' : '' %>>Female</option>
+                  <option value="Other" <%= profileVoter.gender === 'Other' ? 'selected' : '' %>>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('অভিভাবকের ধরন', 'Relative Type') %></label>
+                <select name="relative_type">
+                  <option value="Father" <%= profileVoter.relative_type === 'Father' ? 'selected' : '' %>>Father</option>
+                  <option value="Mother" <%= profileVoter.relative_type === 'Mother' ? 'selected' : '' %>>Mother</option>
+                  <option value="Husband" <%= profileVoter.relative_type === 'Husband' ? 'selected' : '' %>>Husband</option>
+                  <option value="Wife" <%= profileVoter.relative_type === 'Wife' ? 'selected' : '' %>>Wife</option>
+                  <option value="Guardian" <%= profileVoter.relative_type === 'Guardian' ? 'selected' : '' %>>Guardian</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('অভিভাবকের নাম', 'Relative Name') %></label>
+                <input name="relative_name" type="text" value="<%= profileVoter.relative_name || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('বিধানসভা কেন্দ্র', 'Assembly Constituency') %></label>
+                <select name="constituency">
+                  <% constituencies.forEach(function(ac) { %>
+                    <option value="<%= ac %>" <%= ac === profileVoter.constituency ? 'selected' : '' %>><%= ac %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('বাড়ি / ফ্ল্যাট নম্বর', 'House / Building No.') %></label>
+                <input name="house_no" type="text" value="<%= profileVoter.house_no || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('রাস্তা / এলাকা', 'Street / Locality') %></label>
+                <input name="street" type="text" value="<%= profileVoter.street || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('শহর / গ্রাম', 'Village / Town / City') %></label>
+                <input name="city" type="text" value="<%= profileVoter.city || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('ডাকঘর', 'Post Office') %></label>
+                <input name="post_office" type="text" value="<%= profileVoter.post_office || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('তহশিল / ব্লক', 'Tehsil / Block') %></label>
+                <input name="tehsil" type="text" value="<%= profileVoter.tehsil || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('৬-অঙ্কের পিন কোড', '6-Digit PIN Code') %></label>
+                <input name="pincode" type="text" maxlength="6" value="<%= profileVoter.pincode || '' %>">
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary" style="background:#15803d;"><%= t('ফর্ম ৮ পরিবর্তন সংরক্ষণ করুন', 'Save Form 8 Profile Updates') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'documents') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('KYC নথিপত্র ও ভোটার ছবি আপলোড / হালনাগাদ', 'KYC Documents & Elector Photograph Upload') %></h2>
+              <p><%= t('অনুমোদিত ফরম্যাট: JPG, PNG, WEBP বা PDF (সর্বোচ্চ ৫ MB)', 'Allowed formats: JPG, PNG, WEBP, or PDF (Max 5 MB per file)') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/update-documents" enctype="multipart/form-data" class="f-grid">
+              <div class="field f-full">
+                <label><%= t('নতুন পাসপোর্ট সাইজ ছবি আপলোড করুন (JPG/PNG/WEBP)', 'Upload New Passport Photograph (JPG/PNG/WEBP)') %></label>
+                <input name="applicant_photo" type="file" accept=".jpg,.jpeg,.png,.webp">
+              </div>
+              <div class="field">
+                <label><%= t('জন্মের প্রমাণপত্রের ধরন', 'Proof of Date of Birth Type') %></label>
+                <select name="dob_doc_type">
+                  <option value="Birth Certificate" <%= profileVoter.dob_doc_type === 'Birth Certificate' ? 'selected' : '' %>>Birth Certificate</option>
+                  <option value="Aadhaar Card" <%= profileVoter.dob_doc_type === 'Aadhaar Card' ? 'selected' : '' %>>Aadhaar Card</option>
+                  <option value="PAN Card" <%= profileVoter.dob_doc_type === 'PAN Card' ? 'selected' : '' %>>PAN Card</option>
+                  <option value="Class 10/12 Certificate" <%= profileVoter.dob_doc_type === 'Class 10/12 Certificate' ? 'selected' : '' %>>Class 10/12 Certificate</option>
+                  <option value="Indian Passport" <%= profileVoter.dob_doc_type === 'Indian Passport' ? 'selected' : '' %>>Indian Passport</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('জন্ম প্রমাণপত্র নম্বর', 'DOB Proof Reference No.') %></label>
+                <input name="dob_doc_ref" type="text" value="<%= profileVoter.dob_doc_ref || '' %>">
+              </div>
+              <div class="field f-full">
+                <label><%= t('জন্মের প্রমাণপত্র ফাইল আপলোড করুন', 'Upload Proof of Date of Birth File') %></label>
+                <input name="dob_doc_upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              </div>
+              <div class="field">
+                <label><%= t('ঠিকানার প্রমাণপত্রের ধরন', 'Proof of Residence Type') %></label>
+                <select name="address_doc_type">
+                  <option value="Aadhaar Card" <%= profileVoter.address_doc_type === 'Aadhaar Card' ? 'selected' : '' %>>Aadhaar Card</option>
+                  <option value="Electricity / Water / Gas Bill" <%= profileVoter.address_doc_type === 'Electricity / Water / Gas Bill' ? 'selected' : '' %>>Electricity / Water / Gas Bill</option>
+                  <option value="Bank / Post Office Passbook" <%= profileVoter.address_doc_type === 'Bank / Post Office Passbook' ? 'selected' : '' %>>Bank / Post Office Passbook</option>
+                  <option value="Indian Passport" <%= profileVoter.address_doc_type === 'Indian Passport' ? 'selected' : '' %>>Indian Passport</option>
+                  <option value="Registered Rent / Sale Deed" <%= profileVoter.address_doc_type === 'Registered Rent / Sale Deed' ? 'selected' : '' %>>Registered Rent / Sale Deed</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('ঠিকানার প্রমাণপত্র নম্বর', 'Residence Proof Reference No.') %></label>
+                <input name="address_doc_ref" type="text" value="<%= profileVoter.address_doc_ref || '' %>">
+              </div>
+              <div class="field f-full">
+                <label><%= t('ঠিকানার প্রমাণপত্র ফাইল আপলোড করুন', 'Upload Proof of Residence File') %></label>
+                <input name="address_doc_upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary"><%= t('নথিপত্র আপলোড ও সংরক্ষণ করুন', 'Upload & Save KYC Documents') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'biometric') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ফর্ম ৬বি — আধার লিংকিং ও বায়োমেট্রিক লক সুরক্ষা (Form 6B)', 'Form 6B — Aadhaar Seeding & Biometric Lock Security') %></h2>
+              <p><%= t('বর্তমান লিংকড আধার:', 'Current Linked Aadhaar:') %> <strong><%= maskedAadhaar %></strong></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/update-biometric" class="f-grid">
+              <div class="field">
+                <label><%= t('১২-অঙ্কের আধার নম্বর (হালনাগাদ করতে লিখুন)', '12-Digit Aadhaar Number (Enter to Link/Update)') %></label>
+                <input name="aadhaar_number" type="text" maxlength="14" placeholder="<%= maskedAadhaar %>">
+              </div>
+              <div class="field">
+                <label><%= t('ডিজিটাল ইভিএম বায়োমেট্রিক লক অবস্থা', 'Digital EVM Biometric Lock Status') %></label>
+                <select name="biometric_lock_enabled">
+                  <option value="true" <%= profileVoter.biometric_lock_enabled !== false ? 'selected' : '' %>><%= t('সক্রিয় (ENABLED — OTP + আধার বায়োমেট্রিক বাধ্যতামূলক)', 'ENABLED — Require OTP + Aadhaar Biometric Unlock') %></option>
+                  <option value="false" <%= profileVoter.biometric_lock_enabled === false ? 'selected' : '' %>><%= t('বন্ধ (DISABLED — কেবল OTP যাচাই)', 'DISABLED — OTP Only') %></option>
+                </select>
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary" style="background:#4338ca;"><%= t('আধার ও বায়োমেট্রিক সুরক্ষা সংরক্ষণ করুন', 'Save Form 6B Biometric Settings') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'roll') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ভোটার তালিকা ডাউনলোড (Download Electoral Roll)', 'Download Electoral Roll — Published Summary') %></h2>
+              <p><%= t('রাজ্য ও বিধানসভা কেন্দ্র নির্বাচন করে ভোটার তালিকা ফিল্টার ও প্রিন্ট করুন', 'Filter electors by Assembly Constituency and print/save official roll PDF') %></p>
+            </div>
+            <button type="button" class="btn-primary no-print" onclick="window.print()">&#128424; <%= t('তালিকা প্রিন্ট / PDF সংরক্ষণ', 'Print / Save PDF') %></button>
+          </div>
+          <div class="subview-body">
+            <div class="f-grid no-print" style="margin-bottom:16px;">
+              <div class="field">
+                <label for="rollConstituencyFilter"><%= t('বিধানসভা কেন্দ্র ফিল্টার', 'Filter by Assembly Constituency') %></label>
+                <select id="rollConstituencyFilter">
+                  <option value="ALL"><%= t('সমস্ত কেন্দ্র (All Constituencies)', 'All Constituencies') %></option>
+                  <% constituencies.forEach(function(ac) { %>
+                    <option value="<%= ac %>" <%= ac === profileVoter.constituency ? 'selected' : '' %>><%= ac %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('সংশোধনী বছর (Revision Year)', 'Roll Revision Year') %></label>
+                <input type="text" value="2026 Special Summary Revision" readonly>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="eci-table" id="electoralRollTable">
+                <thead>
+                  <tr>
+                    <th>EPIC No.</th>
+                    <th><%= t('ভোটারের নাম', 'Elector Name') %></th>
+                    <th><%= t('অভিভাবক', 'Relative') %></th>
+                    <th><%= t('লিঙ্গ', 'Gender') %></th>
+                    <th><%= t('বিধানসভা কেন্দ্র', 'Constituency') %></th>
+                    <th><%= t('পার্ট ও ভোটকেন্দ্র', 'Part & Polling Station') %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% electoralRollSummary.forEach(function(row) { %>
+                    <tr data-ac="<%= row.constituency %>">
+                      <td style="font-family:'JetBrains Mono',monospace;font-weight:700;"><%= row.voters_id %></td>
+                      <td><strong><%= row.firstname %> <%= row.lastname %></strong></td>
+                      <td><%= row.relative_type %>: <%= row.relative_name %></td>
+                      <td><%= row.gender %></td>
+                      <td><%= row.constituency %></td>
+                      <td><%= row.part_no %> — <%= row.polling_station %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'ngrs') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('জাতীয় অভিযোগ প্রতিকার ব্যবস্থা (NGRS)', 'National Grievance Redressal System (NGRS)') %></h2>
+              <p><%= t('অভিযোগ নথিভুক্ত করুন, পরামর্শ দিন অথবা সাধারণ প্রশ্নোত্তর (FAQ) দেখুন', 'Register a Complaint, Share a Suggestion, or browse official Voter FAQs') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/submit-grievance" class="f-grid" style="margin-bottom:24px;">
+              <div class="field">
+                <label><%= t('ধরন নির্বাচন করুন *', 'Submission Type *') %></label>
+                <select name="grievance_type" required>
+                  <option value="Complaint"><%= t('অভিযোগ নথিভুক্ত করুন (Register Complaint)', 'Register Complaint') %></option>
+                  <option value="Suggestion"><%= t('পরামর্শ দিন (Share Suggestion)', 'Share Suggestion') %></option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('বিভাগ (Category) *', 'Category *') %></label>
+                <select name="category" required>
+                  <option value="Electoral Roll / EPIC">Electoral Roll / EPIC Delivery</option>
+                  <option value="Polling Station Facilities">Polling Station Facilities</option>
+                  <option value="BLO Verification Delay">BLO Verification / Form Status</option>
+                  <option value="Digital EVM Portal Feedback">Digital EVM Portal Feedback</option>
+                </select>
+              </div>
+              <div class="field f-full">
+                <label><%= t('বিষয় (Subject) *', 'Subject *') %></label>
+                <input name="subject" type="text" required placeholder="<%= t('সংক্ষেপে আপনার অভিযোগ বা পরামর্শের বিষয় লিখুন', 'Brief subject of your complaint or suggestion') %>">
+              </div>
+              <div class="field f-full">
+                <label><%= t('বিস্তারিত বিবরণ *', 'Detailed Description *') %></label>
+                <textarea name="description" required placeholder="<%= t('সম্পূর্ণ বিবরণ লিখুন...', 'Provide full details...') %>"></textarea>
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary"><%= t('NGRS-এ জমা দিন', 'Submit to NGRS') %></button>
+              </div>
+            </form>
+
+            <h3 style="margin:0 0 10px;font-size:15px;"><%= t('সাধারণ প্রশ্নোত্তর (Frequently Asked Questions)', 'Frequently Asked Questions (FAQs)') %></h3>
+            <details class="faq-item" open>
+              <summary><%= t('১. নতুন ভোটার আবেদন (Form 6) কত দিনে অনুমোদিত হয়?', '1. How long does Form 6 verification take?') %></summary>
+              <p><%= t('ফর্ম ৬ জমা দেওয়ার পর দায়িত্বপ্রাপ্ত BLO সরেজমিনে নথি যাচাই করেন (Stage 1) এবং তারপর ERO চূড়ান্ত অনুমোদন দিলে (Stage 2) স্বয়ংক্রিয়ভাবে EPIC নম্বর তৈরি হয়।', 'After submission, your assigned BLO completes Stage 1 field verification, followed by Stage 2 ERO approval which immediately generates your EPIC number.') %></p>
+            </details>
+            <details class="faq-item">
+              <summary><%= t('২. আধার বায়োমেট্রিক লক কেন প্রয়োজন?', '2. Why is Aadhaar-linked Biometric Lock used?') %></summary>
+              <p><%= t('ডিজিটাল ইভিএম লগইনে OTP যাচাইয়ের পাশাপাশি আধার লিংকড বায়োমেট্রিক লক নিশ্চিত করে যে প্রকৃত ভোটার ছাড়া কেউ ব্যালট আনলক করতে পারবেন না।', 'Combined with 6-digit OTP verification, Aadhaar-linked Biometric Lock ensures only the genuine enrolled elector can unlock the Digital EVM ballot.') %></p>
+            </details>
+            <details class="faq-item">
+              <summary><%= t('৩. ভোটিং কখন চালু থাকে?', '3. When is the Digital EVM voting system open?') %></summary>
+              <p><%= t('নির্বাচন কমিশনের অ্যাডমিন দ্বারা নির্ধারিত সময়সূচী (Start Time ও End Time) সক্রিয় থাকলেই কেবল ভোটিং সিস্টেম অন থাকে, অন্যথায় বন্ধ থাকে।', 'The voting system automatically turns ON only within an active scheduled election time window configured by Election Administration.') %></p>
+            </details>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'blo') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('বিএলও (BLO)-এর সাথে কল বুক করুন', 'Book a Call with Booth Level Officer (BLO)') %></h2>
+              <p><%= t('দায়িত্বপ্রাপ্ত বিএলও:', 'Assigned BLO:') %> <strong><%= assignedBlo ? `${assignedBlo.firstname} ${assignedBlo.lastname}` : 'Ramesh Kumar' %></strong> · <%= profileVoter.polling_station || 'Primary Polling Station' %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <form method="POST" action="/voter/services/book-blo-call" class="f-grid">
+              <div class="field">
+                <label><%= t('রেফারেন্স ধরন *', 'Reference Type *') %></label>
+                <select name="ref_type" required>
+                  <option value="EPIC">EPIC Number</option>
+                  <option value="Form Reference">Form Reference Number</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><%= t('EPIC বা আবেদন নম্বর *', 'EPIC / Form Reference Number *') %></label>
+                <input name="ref_value" type="text" required value="<%= profileVoter.voters_id %>">
+              </div>
+              <div class="field">
+                <label><%= t('কলব্যাক মোবাইল নম্বর *', 'Callback Mobile Number *') %></label>
+                <input name="callback_phone" type="tel" required value="<%= profileVoter.phone || '' %>">
+              </div>
+              <div class="field">
+                <label><%= t('পছন্দের সময় (Preferred Time Slot)', 'Preferred Time Slot') %></label>
+                <select name="preferred_slot">
+                  <option value="10:00 AM – 01:00 PM">10:00 AM – 01:00 PM</option>
+                  <option value="02:00 PM – 05:00 PM">02:00 PM – 05:00 PM</option>
+                  <option value="05:00 PM – 07:00 PM">05:00 PM – 07:00 PM</option>
+                </select>
+              </div>
+              <div class="field f-full">
+                <label><%= t('প্রশ্ন বা আলোচনার বিষয়', 'Query / Assistance Needed') %></label>
+                <textarea name="query_note" placeholder="<%= t('যেমন: ঠিকানা যাচাই বা e-EPIC সংক্রান্ত সহায়তা...', 'e.g. Address verification or polling booth assistance...') %>"></textarea>
+              </div>
+              <div class="f-full">
+                <button type="submit" class="btn-primary" style="background:#ea580c;"><%= t('বিএলও কল বুক করুন', 'Confirm BLO Callback Request') %></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'eepic') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ডিজিটাল ই-এপিক কার্ড (E-EPIC Download)', 'Digital e-EPIC Card Preview & Download') %></h2>
+              <p><%= t('যাচাইকৃত ইলেকটোরাল ফটো আইডেন্টিটি কার্ড', 'Verified Electoral Photo Identity Card — Official Digital Copy') %></p>
+            </div>
+            <button type="button" class="btn-primary no-print" onclick="window.print()" style="background:#0891b2;">&#128424; <%= t('e-EPIC প্রিন্ট / PDF ডাউনলোড', 'Print / Download e-EPIC') %></button>
+          </div>
+          <div class="subview-body">
+            <div class="eepic-card">
+              <div class="eepic-top"></div>
+              <div class="eepic-head">
+                <img src="/images/india-icon.svg" alt="India Icon" referrerpolicy="no-referrer">
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;letter-spacing:0.03em;">ELECTION COMMISSION OF INDIA</div>
+                  <div style="font-size:11px;color:#dbeafe;">ELECTOR PHOTO IDENTITY CARD (e-EPIC)</div>
+                </div>
+              </div>
+              <div class="eepic-body">
+                <img src="<%= assetUrl(profileVoter.photo) %>" alt="Elector Photo" class="eepic-photo" referrerpolicy="no-referrer">
+                <div class="eepic-meta">
+                  <div class="eepic-epic-num"><%= profileVoter.voters_id %></div>
+                  <div><strong><%= t('নাম:', 'Name:') %></strong> <%= profileVoter.firstname %> <%= profileVoter.lastname %></div>
+                  <div><strong><%= profileVoter.relative_type || 'Father' %>:</strong> <%= profileVoter.relative_name || '—' %></div>
+                  <div><strong><%= t('লিঙ্গ / জন্মতারিখ:', 'Gender / DOB:') %></strong> <%= profileVoter.gender || 'Male' %> · <%= profileVoter.dob || '1994-05-12' %></div>
+                  <div><strong><%= t('বিধানসভা কেন্দ্র:', 'Constituency:') %></strong> <%= profileVoter.constituency %></div>
+                  <div><strong><%= t('ভোটকেন্দ্র:', 'Polling Station:') %></strong> <%= profileVoter.part_no || 'Part 142' %> — <%= profileVoter.polling_station || 'Primary Polling Booth' %></div>
+                  <div><strong><%= t('আধার (সুরক্ষিত):', 'Aadhaar Linked:') %></strong> <%= maskedAadhaar %></div>
+                  <div><strong><%= t('ঠিকানা:', 'Address:') %></strong> <%= [profileVoter.house_no, profileVoter.street, profileVoter.city, profileVoter.pincode].filter(Boolean).join(', ') || profileVoter.constituency %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'search') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('ভোটার তালিকায় নাম খুঁজুন (Search in Electoral Roll)', 'Search Your Name in Electoral Roll') %></h2>
+              <p><%= t('EPIC নম্বর বা নাম লিখে আপনার কেন্দ্র ও ভোটকেন্দ্র যাচাই করুন', 'Search by EPIC number or elector name to view polling station and constituency') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <div class="field" style="margin-bottom:16px;">
+              <label for="voterSearchInput"><%= t('EPIC নম্বর বা নাম লিখুন', 'Enter EPIC Number or Name') %></label>
+              <input id="voterSearchInput" type="text" placeholder="e.g. <%= profileVoter.voters_id %> or <%= profileVoter.firstname %>" value="<%= profileVoter.voters_id %>">
+            </div>
+            <div class="table-wrap">
+              <table class="eci-table" id="voterSearchTable">
+                <thead>
+                  <tr>
+                    <th>EPIC No.</th>
+                    <th><%= t('নাম', 'Elector Name') %></th>
+                    <th><%= t('অভিভাবক', 'Relative') %></th>
+                    <th><%= t('কেন্দ্র', 'Constituency') %></th>
+                    <th><%= t('ভোটকেন্দ্র', 'Polling Station') %></th>
+                    <th><%= t('অবস্থা', 'Status') %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% electoralRollSummary.forEach(function(row) { %>
+                    <tr data-search="<%= (row.voters_id + ' ' + row.firstname + ' ' + row.lastname + ' ' + row.constituency).toLowerCase() %>">
+                      <td style="font-family:'JetBrains Mono',monospace;font-weight:700;"><%= row.voters_id %></td>
+                      <td><strong><%= row.firstname %> <%= row.lastname %></strong></td>
+                      <td><%= row.relative_name %></td>
+                      <td><%= row.constituency %></td>
+                      <td><%= row.part_no %> — <%= row.polling_station %></td>
+                      <td><span class="badge <%= row.is_verified ? 'badge-ok' : 'badge-warn' %>"><%= row.is_verified ? 'VERIFIED' : 'PENDING' %></span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'track') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('আবেদন ও সেবার অবস্থা ট্র্যাক করুন (Track Application Status)', 'Track Application & Service Request Status') %></h2>
+              <p><%= t('ডেটাবেসে সংরক্ষিত আপনার সমস্ত ফর্ম, BLO কল ও অভিযোগের লাইভ ইতিহাস', 'Live database history of all your submitted forms, BLO callbacks, and grievances') %></p>
+            </div>
+          </div>
+          <div class="subview-body">
+            <% if (serviceRequests.length === 0 && voterApplications.length === 0) { %>
+              <p style="color:#64748b;margin:0;"><%= t('এখনো কোনো সেবা বা ফর্মের আবেদন জমা দেওয়া হয়নি।', 'No submitted applications or service requests found yet.') %></p>
+            <% } else { %>
+              <div class="table-wrap">
+                <table class="eci-table">
+                  <thead>
+                    <tr>
+                      <th><%= t('রেফারেন্স নম্বর', 'Reference ID') %></th>
+                      <th><%= t('সেবা / ফর্ম', 'Form / Service') %></th>
+                      <th><%= t('বিবরণ', 'Summary') %></th>
+                      <th><%= t('অবস্থা', 'Status') %></th>
+                      <th><%= t('সময়', 'Timestamp') %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% serviceRequests.forEach(function(sr) { %>
+                      <tr>
+                        <td style="font-family:'JetBrains Mono',monospace;font-weight:700;"><%= sr.ref_no %></td>
+                        <td><strong><%= sr.request_type %></strong></td>
+                        <td><%= sr.summary %></td>
+                        <td><span class="badge <%= sr.status === 'COMPLETED' || sr.status === 'VERIFIED' ? 'badge-ok' : 'badge-info' %>"><%= sr.status %></span></td>
+                        <td><%= new Date(sr.created_at).toLocaleString() %></td>
+                      </tr>
+                    <% }) %>
+                    <% voterApplications.forEach(function(appItem) { %>
+                      <tr>
+                        <td style="font-family:'JetBrains Mono',monospace;font-weight:700;"><%= appItem.ref_no %></td>
+                        <td><strong>FORM_6_NEW_VOTER</strong></td>
+                        <td><%= appItem.firstname %> <%= appItem.lastname %> — <%= appItem.constituency %></td>
+                        <td><span class="badge <%= appItem.status === 'ERO_APPROVED' ? 'badge-ok' : 'badge-warn' %>"><%= appItem.status %></span></td>
+                        <td><%= new Date(appItem.created_at).toLocaleString() %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </section>
+
+      <% } else if (activeTab === 'alerts') { %>
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('লাইভ মোবাইল SMS ও ইমেইল অ্যালার্ট লগ (Live SMS & Email Alerts)', 'Live Mobile SMS & Email Notification History') %></h2>
+              <p>
+                <%= t('নিবন্ধিত মোবাইল:', 'Registered Mobile:') %> <strong><%= profileVoter.phone || '—' %></strong> ·
+                <%= t('ইমেইল:', 'Email:') %> <strong><%= profileVoter.email || '—' %></strong>
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge <%= gatewayStatus && gatewayStatus.smsConfigured ? 'badge-ok' : 'badge-info' %>">
+                SMS: <%= gatewayStatus && gatewayStatus.smsConfigured ? gatewayStatus.smsProvider : 'Local Dispatch' %>
+              </span>
+              <span class="badge <%= gatewayStatus && gatewayStatus.emailConfigured ? 'badge-ok' : 'badge-info' %>">
+                Email: <%= gatewayStatus && gatewayStatus.emailConfigured ? gatewayStatus.emailProvider : 'Local Dispatch' %>
+              </span>
+            </div>
+          </div>
+          <div class="subview-body">
+            <% if (!voterNotifications || voterNotifications.length === 0) { %>
+              <p style="color:#64748b;margin:0;"><%= t('এখনো কোনো SMS বা ইমেইল অ্যালার্ট রেকর্ড হয়নি।', 'No SMS or Email notifications dispatched yet.') %></p>
+            <% } else { %>
+              <div class="table-wrap">
+                <table class="eci-table" id="voterAlertsTable">
+                  <thead>
+                    <tr>
+                      <th><%= t('চ্যানেল', 'Channel') %></th>
+                      <th><%= t('প্রাপক (সুরক্ষিত)', 'Recipient') %></th>
+                      <th><%= t('ইভেন্ট / ফর্ম', 'Event Type') %></th>
+                      <th><%= t('বার্তা (OTP গোপন)', 'Message (OTP Redacted)') %></th>
+                      <th><%= t('অবস্থা ও মাধ্যম', 'Delivery Status') %></th>
+                      <th><%= t('সময়', 'Timestamp') %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% voterNotifications.forEach(function(item) { %>
+                      <tr>
+                        <td><span class="badge <%= item.channel === 'SMS' ? 'badge-ok' : 'badge-info' %>"><%= item.channel %></span></td>
+                        <td style="font-family:'JetBrains Mono',monospace;font-size:12px;"><%= item.recipient_masked %></td>
+                        <td><strong><%= item.event_type %></strong></td>
+                        <td><%= item.message %></td>
+                        <td>
+                          <span class="badge <%= item.status === 'DELIVERED_LIVE' ? 'badge-ok' : (item.status === 'FAILED' ? 'badge-warn' : 'badge-info') %>"><%= item.status %></span>
+                          <div style="font-size:11px;color:#64748b;margin-top:3px;"><%= item.provider %></div>
+                        </td>
+                        <td style="white-space:nowrap;font-size:12px;"><%= new Date(item.created_at).toLocaleString() %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </section>
+
+      <% } else { %>
+        <!-- PROFILE OVERVIEW -->
+        <section class="subview-panel">
+          <div class="subview-head">
+            <div>
+              <h2><%= t('নিবন্ধিত ভোটার প্রোফাইল (Registered Voter Profile)', 'Registered Elector Profile') %></h2>
+              <p>EPIC: <strong><%= profileVoter.voters_id %></strong></p>
+            </div>
+            <a href="/voter/services/dashboard?tab=form8" class="btn-primary"><%= t('তথ্য সংশোধন (Form 8)', 'Edit Details (Form 8)') %></a>
+          </div>
+          <div class="subview-body">
+            <div class="table-wrap">
+              <table class="eci-table">
+                <tbody>
+                  <tr><th><%= t('পূর্ণ নাম', 'Full Name') %></th><td><strong><%= profileVoter.firstname %> <%= profileVoter.lastname %></strong></td></tr>
+                  <tr><th>EPIC Number</th><td style="font-family:'JetBrains Mono',monospace;font-weight:700;"><%= profileVoter.voters_id %></td></tr>
+                  <tr><th><%= t('অভিভাবক', 'Relative') %></th><td><%= profileVoter.relative_type || 'Father' %>: <%= profileVoter.relative_name || '—' %></td></tr>
+                  <tr><th><%= t('মোবাইল ও ইমেইল', 'Mobile & Email') %></th><td><%= profileVoter.phone %> · <%= profileVoter.email || '—' %></td></tr>
+                  <tr><th><%= t('আধার (সুরক্ষিত) ও বায়োমেট্রিক লক', 'Linked Aadhaar & Biometric Lock') %></th><td><%= maskedAadhaar %> · <strong><%= profileVoter.biometric_lock_enabled !== false ? 'ENABLED' : 'DISABLED' %></strong></td></tr>
+                  <tr><th><%= t('বিধানসভা কেন্দ্র ও ভোটকেন্দ্র', 'Constituency & Polling Station') %></th><td><%= profileVoter.constituency %> · <%= profileVoter.part_no || 'Part 142' %> — <%= profileVoter.polling_station || 'Primary Polling Station' %></td></tr>
+                  <tr><th><%= t('বাসস্থানের ঠিকানা', 'Residential Address') %></th><td><%= [profileVoter.house_no, profileVoter.street, profileVoter.city, profileVoter.post_office, profileVoter.tehsil, profileVoter.pincode].filter(Boolean).join(', ') || '—' %></td></tr>
+                  <tr><th><%= t('দায়িত্বপ্রাপ্ত বিএলও', 'Assigned BLO') %></th><td><%= assignedBlo ? `${assignedBlo.firstname} ${assignedBlo.lastname}` : 'Ramesh Kumar' %></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      <% } %>
+    <% } %>
+  </main>
+
+  <!-- Logout Confirmation Modal matching video (01:25 - 01:27) -->
+  <div class="modal-backdrop" id="logoutConfirmModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <div class="logout-modal">
+      <h3 id="logoutModalTitle"><%= t('আপনি কি সত্যিই লগ আউট করতে চান?', 'Are You Sure You Want To Logout?') %></h3>
+      <p><%= t('লগ আউট করলে নাগরিক ভোটার সেবা পোর্টালের বর্তমান সেশন বন্ধ হয়ে যাবে।', 'Signing out will end your current Citizen Service Portal session securely.') %></p>
+      <div class="logout-modal-actions">
+        <form method="POST" action="/voter/services/logout" style="margin:0;">
+          <button type="submit" class="btn-logout-yes"><%= t('হ্যাঁ (Yes)', 'Yes') %></button>
+        </form>
+        <button type="button" class="btn-logout-no" id="cancelLogoutBtn"><%= t('না (No)', 'No') %></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="portal-footer">
+    <%= t('ভারতের নির্বাচন কমিশন — নাগরিক ভোটার সেবা পোর্টাল © ২০২৬ · ভোটার হেল্পলাইন: ১৯৫০', 'Election Commission of India — Citizen Voters\' Service Portal © 2026 · Voter Helpline: 1950') %>
+  </footer>
+
+  <script>
+    (function () {
+      // Font size accessibility controls
+      let fontSize = 14;
+      document.getElementById('fontDecBtn')?.addEventListener('click', () => {
+        fontSize = Math.max(12, fontSize - 1);
+        document.body.style.fontSize = fontSize + 'px';
+      });
+      document.getElementById('fontResetBtn')?.addEventListener('click', () => {
+        fontSize = 14;
+        document.body.style.fontSize = '14px';
+      });
+      document.getElementById('fontIncBtn')?.addEventListener('click', () => {
+        fontSize = Math.min(18, fontSize + 1);
+        document.body.style.fontSize = fontSize + 'px';
+      });
+
+      // Top-right user dropdown
+      const trigger = document.getElementById('userMenuTrigger');
+      const dropdown = document.getElementById('userDropdown');
+      trigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+      document.addEventListener('click', () => {
+        dropdown?.classList.remove('open');
+        trigger?.setAttribute('aria-expanded', 'false');
+      });
+
+      // Logout confirmation modal ("Are You Sure You Want To Logout? Yes / No")
+      const logoutModal = document.getElementById('logoutConfirmModal');
+      document.getElementById('openLogoutModalBtn')?.addEventListener('click', () => {
+        dropdown?.classList.remove('open');
+        logoutModal.classList.add('open');
+      });
+      document.getElementById('cancelLogoutBtn')?.addEventListener('click', () => {
+        logoutModal.classList.remove('open');
+      });
+
+      // Electoral Roll Constituency filter
+      const rollFilter = document.getElementById('rollConstituencyFilter');
+      if (rollFilter) {
+        function applyRollFilter() {
+          const val = rollFilter.value;
+          document.querySelectorAll('#electoralRollTable tbody tr').forEach((tr) => {
+            tr.style.display = val === 'ALL' || tr.dataset.ac === val ? '' : 'none';
+          });
+        }
+        rollFilter.addEventListener('change', applyRollFilter);
+        applyRollFilter();
+      }
+
+      // Live Search Your Name in Voter List filter
+      const searchInput = document.getElementById('voterSearchInput');
+      if (searchInput) {
+        function applyVoterSearch() {
+          const q = searchInput.value.trim().toLowerCase();
+          document.querySelectorAll('#voterSearchTable tbody tr').forEach((tr) => {
+            const hay = tr.dataset.search || '';
+            tr.style.display = !q || hay.includes(q) ? '' : 'none';
+          });
+        }
+        searchInput.addEventListener('input', applyVoterSearch);
+        applyVoterSearch();
+      }
+    })();
+  </script>
+</body>
+</html>

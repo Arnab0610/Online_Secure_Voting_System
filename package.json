@@ -1,0 +1,37 @@
+{
+  "name": "online-voting-system-eci",
+  "version": "1.0.0",
+  "description": "Online Voting System & ECI Digital EVM Central Control Portal migrated to Node.js, Express, and EJS.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "tsc --noEmit",
+    "start": "tsx server.ts",
+    "lint": "eslint server.ts src",
+    "test": "tsx --test src/voting.test.ts"
+  },
+  "dependencies": {
+    "@types/multer": "^2.3.0",
+    "@types/nodemailer": "^8.0.2",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.1",
+    "@types/express-session": "^1.18.1",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}

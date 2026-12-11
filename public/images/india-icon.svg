@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Indian National Emblem Icon">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="32" cy="32" r="28"/>
+    </clipPath>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer ceremonial gold ring -->
+  <circle cx="32" cy="32" r="30.5" fill="#0f172a" stroke="url(#goldRing)" stroke-width="2.5"/>
+
+  <!-- Indian Tricolor Bands inside circular medallion -->
+  <g clip-path="url(#circleClip)">
+    <rect x="4" y="4" width="56" height="19" fill="#FF9933"/>
+    <rect x="4" y="23" width="56" height="18" fill="#FFFFFF"/>
+    <rect x="4" y="41" width="56" height="19" fill="#138808"/>
+  </g>
+
+  <!-- Ashoka Chakra in Navy Blue (#000080) with 24 crisp spokes -->
+  <g transform="translate(32,32)" stroke="#000080" fill="none">
+    <circle r="8.2" stroke-width="1.35"/>
+    <circle r="1.7" fill="#000080" stroke="none"/>
+    <g stroke-width="0.7" stroke-linecap="round">
+      <line x1="0" y1="-8" x2="0" y2="8"/>
+      <line x1="-8" y1="0" x2="8" y2="0"/>
+      <line x1="-5.66" y1="-5.66" x2="5.66" y2="5.66"/>
+      <line x1="5.66" y1="-5.66" x2="-5.66" y2="5.66"/>
+      <line x1="-2.07" y1="-7.73" x2="2.07" y2="7.73"/>
+      <line x1="2.07" y1="-7.73" x2="-2.07" y2="7.73"/>
+      <line x1="-7.73" y1="-2.07" x2="7.73" y2="2.07"/>
+      <line x1="-7.73" y1="2.07" x2="7.73" y2="-2.07"/>
+      <line x1="-4" y1="-6.93" x2="4" y2="6.93"/>
+      <line x1="4" y1="-6.93" x2="-4" y2="6.93"/>
+      <line x1="-6.93" y1="-4" x2="6.93" y2="4"/>
+      <line x1="-6.93" y1="4" x2="6.93" y2="-4"/>
+    </g>
+  </g>
+
+  <!-- Subtle inner border -->
+  <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+</svg>

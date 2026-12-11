@@ -1,0 +1,55 @@
+<%- include('partials/header', { pageTitle: '2FA / MFA Security Settings' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'two_factor' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>2FA / MFA Settings <small>Multi-Factor Administrator Protection</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">2FA Settings</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="box <%= adminUser.two_factor_secret ? 'box-success' : 'box-warning' %>">
+          <div class="box-header with-border">
+            <h3 class="box-title">Authenticator Protection Status</h3>
+          </div>
+          <div class="box-body">
+            <p>
+              <strong>Account:</strong> <%= adminUser.firstname %> <%= adminUser.lastname %> (<code><%= adminUser.username %></code>)
+            </p>
+            <p>
+              <strong>Current Status:</strong>
+              <% if (adminUser.two_factor_secret) { %>
+                <span class="label label-success">ENABLED</span>
+              <% } else { %>
+                <span class="label label-warning">DISABLED</span>
+              <% } %>
+            </p>
+            <% if (adminUser.two_factor_secret) { %>
+              <p><strong>Active Provisioning Key:</strong> <code><%= adminUser.two_factor_secret %></code></p>
+              <form method="POST" action="/admin/two-factor-action">
+                <input type="hidden" name="action" value="disable">
+                <button type="submit" class="btn btn-danger">Disable 2FA Protection</button>
+              </form>
+            <% } else { %>
+              <p class="text-muted">Enable TOTP Multi-Factor Authentication to harden access to vault decryption and kill-switch commands.</p>
+              <form method="POST" action="/admin/two-factor-action">
+                <input type="hidden" name="action" value="enable">
+                <button type="submit" class="btn btn-success">Enable 2FA Protection</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

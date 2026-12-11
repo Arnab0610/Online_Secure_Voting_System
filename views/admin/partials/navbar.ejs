@@ -1,0 +1,21 @@
+<header class="main-header">
+  <a href="/admin/home" class="logo">
+    <img src="/images/india-icon.svg" alt="India" style="width:24px;height:24px;margin-right:8px;flex-shrink:0;" referrerpolicy="no-referrer">
+    <span class="logo-lg"><b>ECI</b> <%= t('অ্যাডমিন', 'Admin') %></span>
+  </a>
+  <nav class="navbar">
+    <button type="button" class="sidebar-toggle" id="sidebarToggleBtn" aria-label="Toggle navigation">☰</button>
+    <div class="navbar-custom-menu">
+      <div class="admin-lang-switch" role="group" aria-label="<%= t('ভাষা নির্বাচন', 'Language selection') %>">
+        <a href="/set-lang/bn?redirect=<%= encodeURIComponent(currentPath || '/admin/home') %>" class="admin-lang-btn <%= lang !== 'en' ? 'active' : '' %>">বাংলা</a>
+        <a href="/set-lang/en?redirect=<%= encodeURIComponent(currentPath || '/admin/home') %>" class="admin-lang-btn <%= lang === 'en' ? 'active' : '' %>">English</a>
+      </div>
+      <a href="/" class="navbar-link-btn"><%= t('মূল পোর্টাল', 'Main Portal') %></a>
+      <button type="button" class="navbar-user-chip" data-open-modal="profileModal">
+        <img src="/images/<%= adminUser.photo || 'avatar-admin.svg' %>" alt="Admin">
+        <span><%= adminUser.firstname %> <%= adminUser.lastname %></span>
+      </button>
+      <a href="/admin/logout" class="navbar-link-btn"><%= t('সাইন আউট', 'Sign out') %></a>
+    </div>
+  </nav>
+</header>

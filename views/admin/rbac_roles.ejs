@@ -1,0 +1,78 @@
+<%- include('partials/header', { pageTitle: 'RBAC Admin Roles' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'rbac_roles' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>RBAC Admin Roles <small>Role-Based Access Control Matrix</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">RBAC Roles</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">System Administrators &amp; Privilege Levels</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Current Role</th>
+              <th>2FA Status</th>
+              <th>Assign Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% admins.forEach(function(a) { %>
+              <tr>
+                <td><img src="/images/<%= a.photo || 'avatar-admin.svg' %>" alt="Admin" class="avatar-sm"></td>
+                <td><code><%= a.username %></code></td>
+                <td><strong><%= a.firstname %> <%= a.lastname %></strong></td>
+                <td>
+                  <% if (a.role === 'super_admin') { %>
+                    <span class="label label-danger">SUPER ADMIN</span>
+                  <% } else if (a.role === 'election_officer') { %>
+                    <span class="label label-primary">ELECTION OFFICER</span>
+                  <% } else if (a.role === 'blo') { %>
+                    <span class="label label-warning">BLO OFFICER</span>
+                  <% } else { %>
+                    <span class="label label-info">AUDITOR</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (a.two_factor_secret) { %>
+                    <span class="label label-success">MFA ON</span>
+                  <% } else { %>
+                    <span class="label label-default">MFA OFF</span>
+                  <% } %>
+                </td>
+                <td>
+                  <form method="POST" action="/admin/rbac-action" style="display:flex; gap:6px; align-items:center;">
+                    <input type="hidden" name="id" value="<%= a.id %>">
+                    <select name="role" class="form-control" style="width:auto; padding:4px 8px; font-size:12.5px;">
+                      <option value="super_admin" <%= a.role === 'super_admin' ? 'selected' : '' %>>Super Admin</option>
+                      <option value="election_officer" <%= a.role === 'election_officer' ? 'selected' : '' %>>Election Officer</option>
+                      <option value="blo" <%= a.role === 'blo' ? 'selected' : '' %>>BLO Officer</option>
+                      <option value="auditor" <%= a.role === 'auditor' ? 'selected' : '' %>>Auditor</option>
+                    </select>
+                    <button type="submit" class="btn btn-xs btn-primary">Update Role</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

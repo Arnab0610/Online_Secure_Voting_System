@@ -1,0 +1,87 @@
+<%- include('partials/header', { pageTitle: 'Decrypt Ballot Vault Key' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'decrypt_vault' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Decrypt Ballot Vault Key <small>Cryptographic Ceremony Authorization</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Decrypt Vault</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="box box-warning">
+          <div class="box-header with-border">
+            <h3 class="box-title">Unlock Encrypted Election Vault</h3>
+          </div>
+          <form method="POST" action="/admin/decrypt-action">
+            <div class="box-body">
+              <div class="callout callout-info">
+                Provide the Chief Election Commissioner Master Key (<code>ELECTION@2026#SECURE</code>) to transition an encrypted election vault into decrypted completed status.
+              </div>
+              <div class="form-group">
+                <label for="vault_el">Select Election *</label>
+                <select id="vault_el" name="election_id" class="form-control" required>
+                  <% elections.forEach(function(el) { %>
+                    <option value="<%= el.id %>">
+                      <%= el.title %> — [<%= el.is_encrypted ? 'ENCRYPTED' : 'DECRYPTED' %> / <%= el.status.toUpperCase() %>]
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="vault_key">Master Cryptographic Key *</label>
+                <input id="vault_key" name="master_key" type="password" class="form-control" required placeholder="Enter Master Key (ELECTION@2026#SECURE)">
+              </div>
+            </div>
+            <div class="box-footer">
+              <button type="submit" class="btn btn-warning btn-block">Authorize &amp; Unlock Ballot Vault</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="box box-primary">
+          <div class="box-header with-border">
+            <h3 class="box-title">Vault Status by Election</h3>
+          </div>
+          <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>Election</th>
+                  <th>Vault</th>
+                  <th>Lifecycle</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% elections.forEach(function(el) { %>
+                  <tr>
+                    <td><strong><%= el.title %></strong></td>
+                    <td>
+                      <% if (el.is_encrypted) { %>
+                        <span class="label label-warning">SEALED (AES-256)</span>
+                      <% } else { %>
+                        <span class="label label-success">UNLOCKED</span>
+                      <% } %>
+                    </td>
+                    <td><span class="label label-primary"><%= el.status.toUpperCase() %></span></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

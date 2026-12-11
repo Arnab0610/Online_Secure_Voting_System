@@ -1,0 +1,73 @@
+<%- include('partials/header', { pageTitle: 'Total Votes Tally' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'votes' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Total Votes Tally <small>Recorded Cast Ballots</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Votes</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Recorded Vote Transactions (<%= voteRows.length %>)</h3>
+        <button type="button" class="btn btn-danger btn-sm" data-open-modal="resetVotesModal">Reset All Votes</button>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Vote #</th>
+              <th>Position</th>
+              <th>Candidate</th>
+              <th>Voter EPIC (Anonymized Audit)</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (voteRows.length === 0) { %>
+              <tr><td colspan="5" class="text-muted" style="text-align:center;">No votes recorded yet.</td></tr>
+            <% } %>
+            <% voteRows.forEach(function(row) { %>
+              <tr>
+                <td>#<%= row.id %></td>
+                <td><%= row.positionName %></td>
+                <td><strong><%= row.candidateName %></strong></td>
+                <td><code><%= row.voterEpic %></code></td>
+                <td><%= new Date(row.timestamp).toLocaleString('en-IN') %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop-custom" id="resetVotesModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Confirm Votes Reset</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <div class="modal-body-custom">
+      <p style="margin:0; color:#991b1b;">
+        This will permanently clear all recorded votes, encrypted ballots, and voter election history for the current session. Continue?
+      </p>
+    </div>
+    <div class="modal-footer-custom">
+      <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+      <form method="POST" action="/admin/votes-reset" class="inline-form">
+        <button type="submit" class="btn btn-danger">Reset All Votes</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,87 @@
+<%- include('partials/header', { pageTitle: 'Vote Hash Verification & Blockchain Ledger' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'blockchain_ledger' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Blockchain Vote Ledger <small>SHA-256 Block Hash Verification</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Vote Hash Verification</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="row">
+      <div class="col-md-4">
+        <div class="info-box">
+          <span class="info-box-icon bg-purple">#</span>
+          <div class="info-box-content">
+            <span class="info-box-text">Total Ballot Blocks</span>
+            <span class="info-box-number"><%= blocks.length %></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-box">
+          <span class="info-box-icon <%= tamperedCount === 0 ? 'bg-green' : 'bg-red' %>">✓</span>
+          <div class="info-box-content">
+            <span class="info-box-text">Ledger Integrity Health</span>
+            <span class="info-box-number"><%= tamperedCount === 0 ? '100% VERIFIED' : (tamperedCount + ' TAMPERED') %></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-box">
+          <span class="info-box-icon bg-navy">🔒</span>
+          <div class="info-box-content">
+            <span class="info-box-text">Cryptography Cipher</span>
+            <span class="info-box-number" style="font-size:17px;">AES-256-CBC + SHA-256</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Live Immutable Block Sequence</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Block #</th>
+              <th>Election ID</th>
+              <th>Constituency</th>
+              <th>SHA-256 Block Hash</th>
+              <th>Timestamp</th>
+              <th>Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% blocks.forEach(function(b) { %>
+              <tr>
+                <td><strong>#<%= b.id %></strong></td>
+                <td>Election #<%= b.election_id %></td>
+                <td><%= b.constituency %></td>
+                <td><span class="hash-code"><%= b.block_hash %></span></td>
+                <td><%= new Date(b.timestamp).toLocaleString('en-IN') %></td>
+                <td>
+                  <% if (b.verified) { %>
+                    <span class="label label-success">VALID HASH</span>
+                  <% } else { %>
+                    <span class="label label-danger">TAMPERED</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

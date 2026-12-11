@@ -1,0 +1,14 @@
+<div class="lang-switch" role="group" aria-label="<%= t('ভাষা নির্বাচন', 'Language selection') %>">
+  <a
+    href="/set-lang/bn?redirect=<%= encodeURIComponent(currentPath || '/') %>"
+    class="lang-btn <%= lang !== 'en' ? 'active' : '' %>"
+    hreflang="bn"
+    aria-current="<%= lang !== 'en' ? 'true' : 'false' %>"
+  >বাংলা</a>
+  <a
+    href="/set-lang/en?redirect=<%= encodeURIComponent(currentPath || '/') %>"
+    class="lang-btn <%= lang === 'en' ? 'active' : '' %>"
+    hreflang="en"
+    aria-current="<%= lang === 'en' ? 'true' : 'false' %>"
+  >English</a>
+</div>

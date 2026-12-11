@@ -1,0 +1,109 @@
+<%- include('partials/header', { pageTitle: 'Voter Registry' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'voters' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Voter Registry <small>Electoral Roll Management</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Voters</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Enrolled Voters (<%= voters.length %>)</h3>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="addVoterModal">+ Add New Voter</button>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>EPIC / Voter ID</th>
+              <th>Lastname</th>
+              <th>Firstname</th>
+              <th>Constituency</th>
+              <th>Status</th>
+              <th>Tools</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% voters.forEach(function(v) { %>
+              <tr>
+                <td><img src="/images/<%= v.photo || 'avatar-default.svg' %>" alt="Voter" class="avatar-sm"></td>
+                <td><code><%= v.voters_id %></code></td>
+                <td><%= v.lastname %></td>
+                <td><%= v.firstname %></td>
+                <td><%= v.constituency %></td>
+                <td>
+                  <% if (v.is_verified) { %>
+                    <span class="label label-success">Verified</span>
+                  <% } else { %>
+                    <span class="label label-warning">Pending</span>
+                  <% } %>
+                  <% if (v.has_voted) { %>
+                    <span class="label label-info">Voted</span>
+                  <% } %>
+                </td>
+                <td>
+                  <form method="POST" action="/admin/voters-delete" class="inline-form">
+                    <input type="hidden" name="id" value="<%= v.id %>">
+                    <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop-custom" id="addVoterModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Add New Voter</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <form method="POST" action="/admin/voters-add">
+      <div class="modal-body-custom">
+        <div class="form-group">
+          <label for="v_firstname">First Name *</label>
+          <input id="v_firstname" name="firstname" type="text" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="v_lastname">Last Name *</label>
+          <input id="v_lastname" name="lastname" type="text" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="v_phone">Phone Number</label>
+          <input id="v_phone" name="phone" type="text" class="form-control" placeholder="9830XXXXXX">
+        </div>
+        <div class="form-group">
+          <label for="v_constituency">Constituency *</label>
+          <select id="v_constituency" name="constituency" class="form-control" required>
+            <% constituencies.forEach(function(c) { %>
+              <option value="<%= c %>"><%= c %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="v_password">Password *</label>
+          <input id="v_password" name="password" type="password" class="form-control" value="123456" required>
+        </div>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Voter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

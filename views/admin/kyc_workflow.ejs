@@ -1,0 +1,147 @@
+<%- include('partials/header', { pageTitle: 'BLO / ERO Form 6 Approval Board' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'kyc_workflow' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>BLO / ERO Form 6 Approval Board <small>2-Stage Voter Enrollment Workflow</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">KYC Workflow</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <div class="callout callout-info">
+      <strong>Workflow Stages:</strong> Stage 1 (<strong>BLO</strong> — Booth Level Officer) verifies field documents &rarr;
+      Stage 2 (<strong>ERO</strong> — Electoral Registration Officer) approves and auto-generates an official <code>WB/XX/XXX/XXXXXX</code> EPIC number &amp; active voter account.
+    </div>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title">Form 6 Applications (<%= applications.length %>)</h3>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Ref No</th>
+              <th>Photo</th>
+              <th>Applicant</th>
+              <th>Constituency &amp; NID</th>
+              <th>Documents</th>
+              <th>Status</th>
+              <th>BLO / ERO Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% applications.forEach(function(app) { %>
+              <tr>
+                <td>
+                  <strong><%= app.ref_no %></strong><br>
+                  <% if (app.epic_no) { %>
+                    <span class="label label-success">EPIC: <%= app.epic_no %></span>
+                  <% } %>
+                </td>
+                <td><img src="<%= assetUrl(app.photo) %>" alt="Applicant" class="avatar-sm" referrerpolicy="no-referrer"></td>
+                <td>
+                  <strong><%= app.firstname %> <%= app.lastname %></strong>
+                  <% if (app.firstname_bn) { %> (<%= app.firstname_bn %> <%= app.lastname_bn %>) <% } %><br>
+                  <small class="text-muted">Mob: <%= app.mobile %> &bull; <%= app.relative_type %>: <%= app.relative_name %></small>
+                </td>
+                <td>
+                  <%= app.constituency %><br>
+                  <code><%= app.nid_number %></code>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-xs btn-default" data-open-modal="docModal-<%= app.id %>">View Docs</button>
+                </td>
+                <td>
+                  <% if (app.status === 'PENDING_BLO') { %>
+                    <span class="label label-warning">PENDING BLO</span>
+                  <% } else if (app.status === 'BLO_APPROVED') { %>
+                    <span class="label label-info">BLO APPROVED</span>
+                  <% } else if (app.status === 'ERO_APPROVED') { %>
+                    <span class="label label-success">ERO APPROVED</span>
+                  <% } else { %>
+                    <span class="label label-danger"><%= app.status.replace('_', ' ') %></span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (app.status === 'PENDING_BLO') { %>
+                    <div class="btn-group">
+                      <form method="POST" action="/admin/kyc-workflow-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="stage" value="BLO">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-xs btn-primary">BLO Approve</button>
+                      </form>
+                      <form method="POST" action="/admin/kyc-workflow-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="stage" value="BLO">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn btn-xs btn-danger">BLO Reject</button>
+                      </form>
+                    </div>
+                  <% } else if (app.status === 'BLO_APPROVED') { %>
+                    <div class="btn-group">
+                      <form method="POST" action="/admin/kyc-workflow-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="stage" value="ERO">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-xs btn-success">ERO Approve &amp; Generate EPIC</button>
+                      </form>
+                      <form method="POST" action="/admin/kyc-workflow-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= app.id %>">
+                        <input type="hidden" name="stage" value="ERO">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn btn-xs btn-danger">ERO Reject</button>
+                      </form>
+                    </div>
+                  <% } else if (app.status === 'ERO_APPROVED') { %>
+                    <span class="text-success"><strong>Enrolled in Registry</strong></span>
+                  <% } else { %>
+                    <span class="text-danger">Rejected</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% applications.forEach(function(app) { %>
+      <div class="modal-backdrop-custom" id="docModal-<%= app.id %>" role="dialog" aria-modal="true">
+        <div class="modal-dialog-custom">
+          <div class="modal-header-custom">
+            <h4>KYC Documents — <%= app.ref_no %> (<%= app.firstname %> <%= app.lastname %>)</h4>
+            <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+          </div>
+          <div class="modal-body-custom">
+            <% const dobSrc = assetUrl(app.dob_doc_file, '/images/doc-birth.svg'); const addrSrc = assetUrl(app.address_doc_file, '/images/doc-address.svg'); %>
+            <p><strong>DOB Proof<%= app.dob_doc_type ? ' (' + app.dob_doc_type + ')' : '' %>:</strong> <%= app.dob_doc_ref || '' %></p>
+            <% if (dobSrc.toLowerCase().endsWith('.pdf')) { %>
+              <p><a href="<%= dobSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Open Uploaded PDF (DOB Proof)</a></p>
+            <% } else { %>
+              <img src="<%= dobSrc %>" alt="Birth Proof" style="width:100%; max-height:320px; object-fit:contain; border:1px solid #ddd; border-radius:4px; margin-bottom:14px;" referrerpolicy="no-referrer">
+            <% } %>
+            <p><strong>Address Proof<%= app.address_doc_type ? ' (' + app.address_doc_type + ')' : '' %>:</strong> <%= app.address_doc_ref || '' %></p>
+            <% if (addrSrc.toLowerCase().endsWith('.pdf')) { %>
+              <p><a href="<%= addrSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Open Uploaded PDF (Address Proof)</a></p>
+            <% } else { %>
+              <img src="<%= addrSrc %>" alt="Address Proof" style="width:100%; max-height:320px; object-fit:contain; border:1px solid #ddd; border-radius:4px;" referrerpolicy="no-referrer">
+            <% } %>
+          </div>
+          <div class="modal-footer-custom">
+            <button type="button" class="btn btn-default" data-close-modal>Close</button>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

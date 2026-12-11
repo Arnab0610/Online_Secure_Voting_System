@@ -1,0 +1,107 @@
+<footer class="main-footer">
+  <div><strong>ECI Digital EVM &amp; Central Control Portal</strong> &mdash; <%= electionTitle %></div>
+  <div><strong>Secure AES-256-CBC Voting System</strong></div>
+</footer>
+
+<!-- Admin Profile Modal -->
+<div class="modal-backdrop-custom" id="profileModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Admin Profile Update</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <form method="POST" action="/admin/profile-update">
+      <div class="modal-body-custom">
+        <div class="form-group">
+          <label for="prof_username">Username</label>
+          <input id="prof_username" name="username" type="text" class="form-control" value="<%= adminUser.username %>" required>
+        </div>
+        <div class="form-group">
+          <label for="prof_firstname">First Name</label>
+          <input id="prof_firstname" name="firstname" type="text" class="form-control" value="<%= adminUser.firstname %>" required>
+        </div>
+        <div class="form-group">
+          <label for="prof_lastname">Last Name</label>
+          <input id="prof_lastname" name="lastname" type="text" class="form-control" value="<%= adminUser.lastname %>" required>
+        </div>
+        <div class="form-group">
+          <label for="prof_password">New Password (leave blank to keep current)</label>
+          <input id="prof_password" name="password" type="password" class="form-control" placeholder="Optional new password">
+        </div>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Close</button>
+        <button type="submit" class="btn btn-success">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Election Title Config Modal -->
+<div class="modal-backdrop-custom" id="configModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Configure Election Title</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <form method="POST" action="/admin/config-save">
+      <div class="modal-body-custom">
+        <div class="form-group">
+          <label for="cfg_title">Election Portal Title</label>
+          <input id="cfg_title" name="title" type="text" class="form-control" value="<%= electionTitle %>" required>
+        </div>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Close</button>
+        <button type="submit" class="btn btn-primary">Save Title</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</div>
+<script>
+  (function() {
+    var toggleBtn = document.getElementById('sidebarToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function() {
+        if (window.innerWidth <= 900) {
+          document.body.classList.toggle('sidebar-open');
+        } else {
+          document.body.classList.toggle('sidebar-collapse');
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-open-modal]').forEach(function(trigger) {
+      trigger.addEventListener('click', function(e) {
+        e.preventDefault();
+        var id = trigger.getAttribute('data-open-modal');
+        var modal = document.getElementById(id);
+        if (modal) modal.classList.add('open');
+      });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var backdrop = btn.closest('.modal-backdrop-custom');
+        if (backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop-custom').forEach(function(backdrop) {
+      backdrop.addEventListener('click', function(e) {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.alert .close').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var alertEl = btn.closest('.alert');
+        if (alertEl) alertEl.remove();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

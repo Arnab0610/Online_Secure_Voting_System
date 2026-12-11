@@ -1,0 +1,107 @@
+<aside class="main-sidebar">
+  <section class="sidebar">
+    <div class="user-panel">
+      <img src="/images/<%= adminUser.photo || 'avatar-admin.svg' %>" alt="Admin Profile">
+      <div class="info">
+        <p><%= adminUser.firstname %> <%= adminUser.lastname %></p>
+        <div class="status-online">
+          <span class="status-dot"></span>
+          <span><%= adminUser.role.replace('_', ' ').toUpperCase() %></span>
+        </div>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="header"><%= t('রিপোর্ট ও সারসংক্ষেপ', 'REPORTS & OVERVIEW') %></li>
+      <li class="<%= activePage === 'home' ? 'active' : '' %>">
+        <a href="/admin/home"><span class="menu-icon">▣</span><span><%= t('ড্যাশবোর্ড ও পরিসংখ্যান', 'Dashboard & Analytics') %></span></a>
+      </li>
+
+      <li class="header"><%= t('ভোটার ব্যবস্থাপনা', 'VOTER MANAGEMENT') %></li>
+      <li class="treeview">
+        <ul class="treeview-menu">
+          <li class="<%= activePage === 'kyc_workflow' ? 'active' : '' %>">
+            <a href="/admin/kyc-workflow"><span>•</span><span><%= t('BLO / ERO অনুমোদন বোর্ড', 'BLO / ERO Approval Board') %></span></a>
+          </li>
+          <li class="<%= activePage === 'voter_approval' ? 'active' : '' %>">
+            <a href="/admin/voter-approval"><span>•</span><span><%= t('যাচাইকরণ ও KYC', 'Verification & KYC') %></span></a>
+          </li>
+          <li class="<%= activePage === 'voters' ? 'active' : '' %>">
+            <a href="/admin/voters"><span>•</span><span><%= t('ভোটার তালিকা (Registry)', 'Voter Registry') %></span></a>
+          </li>
+          <li class="<%= activePage === 'voter_tracking' ? 'active' : '' %>">
+            <a href="/admin/voter-tracking"><span>•</span><span><%= t('ভোটদানের হার ট্র্যাকিং', 'Turnout Tracking') %></span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="header"><%= t('নির্বাচন ও ব্যালট', 'ELECTIONS & SLATE') %></li>
+      <li class="treeview">
+        <ul class="treeview-menu">
+          <li class="<%= activePage === 'election_schedule' ? 'active' : '' %>">
+            <a href="/admin/election-schedule"><span>•</span><span><%= t('নির্বাচন সময়সূচি', 'Schedule Elections') %></span></a>
+          </li>
+          <li class="<%= activePage === 'positions' ? 'active' : '' %>">
+            <a href="/admin/positions"><span>•</span><span><%= t('পদবি ও বিভাগ', 'Category / Positions') %></span></a>
+          </li>
+          <li class="<%= activePage === 'candidates' ? 'active' : '' %>">
+            <a href="/admin/candidates"><span>•</span><span><%= t('প্রার্থী তালিকা', 'Candidates List') %></span></a>
+          </li>
+          <li class="<%= activePage === 'ballot' ? 'active' : '' %>">
+            <a href="/admin/ballot"><span>•</span><span><%= t('ব্যালট ক্রমবিন্যাস', 'Ballot Position') %></span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="header"><%= t('নিরাপত্তা ও নিয়ন্ত্রণ', 'SECURITY & CONTROL') %></li>
+      <li class="treeview">
+        <ul class="treeview-menu">
+          <li class="<%= activePage === 'rbac_roles' ? 'active' : '' %>">
+            <a href="/admin/rbac-roles"><span>•</span><span><%= t('অ্যাডমিন ভূমিকা (RBAC)', 'RBAC Admin Roles') %></span></a>
+          </li>
+          <li class="<%= activePage === 'two_factor' ? 'active' : '' %>">
+            <a href="/admin/two-factor"><span>•</span><span><%= t('২-স্তর নিরাপত্তা (2FA)', '2FA / MFA Settings') %></span></a>
+          </li>
+          <li class="<%= activePage === 'kill_switch' ? 'active' : '' %>">
+            <a href="/admin/kill-switch"><span>•</span><span><%= t('জরুরি ভোট স্থগিত (Freeze)', 'Emergency Freeze') %></span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="header"><%= t('অডিট ও লেজার', 'AUDIT & LEDGER') %></li>
+      <li class="treeview">
+        <ul class="treeview-menu">
+          <li class="<%= activePage === 'voter_face_logs' ? 'active' : '' %>">
+            <a href="/admin/voter-face-logs"><span>•</span><span><%= t('বায়োমেট্রিক লগ', 'Biometric Face Logs') %></span></a>
+          </li>
+          <li class="<%= activePage === 'audit_logs' ? 'active' : '' %>">
+            <a href="/admin/audit-logs"><span>•</span><span><%= t('অপরিবর্তনীয় অডিট লগ', 'Immutable Audit Logs') %></span></a>
+          </li>
+          <li class="<%= activePage === 'blockchain_ledger' ? 'active' : '' %>">
+            <a href="/admin/blockchain-ledger"><span>•</span><span><%= t('ভোট হ্যাশ যাচাইকরণ', 'Vote Hash Verification') %></span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="header"><%= t('ফলাফল ও ভল্ট', 'RESULTS & VAULT') %></li>
+      <li class="treeview">
+        <ul class="treeview-menu">
+          <li class="<%= activePage === 'tally_encrypted_votes' ? 'active' : '' %>">
+            <a href="/admin/tally-encrypted-votes"><span>•</span><span><%= t('ভোট গণনা ও ফলাফল', 'Encrypted Vote Tally') %></span></a>
+          </li>
+          <li class="<%= activePage === 'votes' ? 'active' : '' %>">
+            <a href="/admin/votes"><span>•</span><span><%= t('মোট ভোটের হিসাব', 'Total Votes Tally') %></span></a>
+          </li>
+          <li class="<%= activePage === 'decrypt_vault' ? 'active' : '' %>">
+            <a href="/admin/decrypt-vault"><span>•</span><span><%= t('ভল্ট ডিক্রিপশন কী', 'Decrypt Vault Key') %></span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="header"><%= t('সেটিংস', 'SETTINGS') %></li>
+      <li>
+        <a href="#" data-open-modal="configModal"><span class="menu-icon">⚙</span><span><%= t('নির্বাচনের শিরোনাম', 'Election Title') %></span></a>
+      </li>
+    </ul>
+  </section>
+</aside>

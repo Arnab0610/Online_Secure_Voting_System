@@ -1,0 +1,12 @@
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert">
+    <div><strong>Error:</strong> <%= error %></div>
+    <button type="button" class="close" aria-label="Close">&times;</button>
+  </div>
+<% } %>
+<% if (success) { %>
+  <div class="alert alert-success" role="status">
+    <div><strong>Success:</strong> <%= success %></div>
+    <button type="button" class="close" aria-label="Close">&times;</button>
+  </div>
+<% } %>

@@ -1,0 +1,200 @@
+<%- include('partials/header', { pageTitle: 'Schedule Elections' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'election_schedule' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1><%= t('নির্বাচন সময়সূচী ও শিডিউলিং', 'Election Schedule & Time-Window Control') %> <small><%= t('নির্ধারিত সময়েই কেবল ভোটিং সিস্টেম চালু থাকবে', 'Voting opens strictly during configured time windows') %></small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Schedule Elections</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <% if (scheduleState && scheduleState.isOpen && scheduleState.activeElection) { %>
+      <div class="callout callout-success" id="scheduleSystemStatus">
+        <strong><%= t('ভোটিং সিস্টেম: চালু (ON)', 'VOTING SYSTEM: ON (ACTIVE SCHEDULE)') %></strong> —
+        <%= scheduleState.activeElection.title %>
+        (<%= new Date(scheduleState.activeElection.start_time).toLocaleString('en-IN') %> &rarr;
+        <%= new Date(scheduleState.activeElection.end_time).toLocaleString('en-IN') %>)
+      </div>
+    <% } else { %>
+      <div class="callout callout-danger" id="scheduleSystemStatus">
+        <strong><%= t('ভোটিং সিস্টেম: বন্ধ (OFF)', 'VOTING SYSTEM: OFF (OUTSIDE SCHEDULED WINDOW)') %></strong> —
+        <%= t('বর্তমানে কোনো নির্বাচনের নির্ধারিত সময়সূচী সক্রিয় নয়। ভোটার লগইন ও ইভিএম ব্যালট স্বয়ংক্রিয়ভাবে বন্ধ রয়েছে।', 'No election is currently inside an active scheduled time window. Voter login and EVM ballots are locked.') %>
+      </div>
+    <% } %>
+
+    <div class="box box-primary">
+      <div class="box-header with-border">
+        <h3 class="box-title"><%= t('নির্ধারিত নির্বাচনসমূহ', 'Configured Election Schedules') %></h3>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="newElectionModal">+ <%= t('নতুন শিডিউল তৈরি করুন', 'Create Scheduled Election') %></button>
+      </div>
+      <div class="box-body table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Election Title</th>
+              <th>Start Window</th>
+              <th>End Window</th>
+              <th>Status</th>
+              <th>Polling Gate</th>
+              <th>Controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% elections.forEach(function(el) { %>
+              <tr>
+                <td>#<%= el.id %></td>
+                <td><strong><%= el.title %></strong></td>
+                <td><%= new Date(el.start_time).toLocaleString('en-IN') %></td>
+                <td><%= new Date(el.end_time).toLocaleString('en-IN') %></td>
+                <td>
+                  <% if (el.status === 'live') { %>
+                    <span class="label label-success">LIVE</span>
+                  <% } else if (el.status === 'paused') { %>
+                    <span class="label label-danger">PAUSED</span>
+                  <% } else if (el.status === 'completed') { %>
+                    <span class="label label-primary">COMPLETED</span>
+                  <% } else { %>
+                    <span class="label label-warning">SCHEDULED</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (el.inWindow) { %>
+                    <span class="label label-success">OPEN NOW</span>
+                  <% } else if (el.status === 'paused') { %>
+                    <span class="label label-danger">OFF (PAUSED)</span>
+                  <% } else if (el.status === 'completed') { %>
+                    <span class="label label-default">OFF (COMPLETED)</span>
+                  <% } else if (el.isUpcoming) { %>
+                    <span class="label label-warning">OFF (UPCOMING)</span>
+                  <% } else { %>
+                    <span class="label label-default">OFF (EXPIRED)</span>
+                  <% } %>
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-xs btn-default" data-open-modal="editScheduleModal-<%= el.id %>">Edit Window</button>
+                    <% if (!el.inWindow && el.status !== 'completed') { %>
+                      <form method="POST" action="/admin/election-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= el.id %>">
+                        <input type="hidden" name="action" value="activate_now">
+                        <button type="submit" class="btn btn-xs btn-success">Open Now (8h)</button>
+                      </form>
+                    <% } %>
+                    <% if (el.status !== 'paused' && el.status !== 'completed') { %>
+                      <form method="POST" action="/admin/election-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= el.id %>">
+                        <input type="hidden" name="action" value="set_status">
+                        <input type="hidden" name="status" value="paused">
+                        <button type="submit" class="btn btn-xs btn-warning">Pause</button>
+                      </form>
+                    <% } %>
+                    <% if (el.status !== 'completed') { %>
+                      <form method="POST" action="/admin/election-action" class="inline-form">
+                        <input type="hidden" name="id" value="<%= el.id %>">
+                        <input type="hidden" name="action" value="set_status">
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn btn-xs btn-primary">Complete</button>
+                      </form>
+                    <% } %>
+                    <form method="POST" action="/admin/election-action" class="inline-form">
+                      <input type="hidden" name="id" value="<%= el.id %>">
+                      <input type="hidden" name="action" value="delete">
+                      <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% elections.forEach(function(el) {
+      const startLocal = new Date(Date.parse(el.start_time) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const endLocal = new Date(Date.parse(el.end_time) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    %>
+      <div class="modal-backdrop-custom" id="editScheduleModal-<%= el.id %>" role="dialog" aria-modal="true">
+        <div class="modal-dialog-custom">
+          <div class="modal-header-custom">
+            <h4>Edit Schedule — <%= el.title %></h4>
+            <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+          </div>
+          <form method="POST" action="/admin/election-action">
+            <input type="hidden" name="action" value="update_schedule">
+            <input type="hidden" name="id" value="<%= el.id %>">
+            <div class="modal-body-custom">
+              <div class="form-group">
+                <label>Start Time *</label>
+                <input name="start_time" type="datetime-local" class="form-control" required value="<%= startLocal %>">
+              </div>
+              <div class="form-group">
+                <label>End Time *</label>
+                <input name="end_time" type="datetime-local" class="form-control" required value="<%= endLocal %>">
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                  <option value="scheduled" <%= el.status === 'scheduled' ? 'selected' : '' %>>Scheduled (Auto-opens in window)</option>
+                  <option value="live" <%= el.status === 'live' ? 'selected' : '' %>>Live (Active during window)</option>
+                  <option value="paused" <%= el.status === 'paused' ? 'selected' : '' %>>Paused (Voting OFF)</option>
+                  <option value="completed" <%= el.status === 'completed' ? 'selected' : '' %>>Completed (Voting OFF)</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer-custom">
+              <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Schedule</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    <% }); %>
+  </section>
+</div>
+
+<div class="modal-backdrop-custom" id="newElectionModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Create New Scheduled Election</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <form method="POST" action="/admin/election-action">
+      <input type="hidden" name="action" value="create">
+      <div class="modal-body-custom">
+        <div class="form-group">
+          <label for="el_title">Election Title *</label>
+          <input id="el_title" name="title" type="text" class="form-control" required placeholder="e.g. Panchayat General Election 2026">
+        </div>
+        <div class="form-group">
+          <label for="el_start">Start Time *</label>
+          <input id="el_start" name="start_time" type="datetime-local" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="el_end">End Time *</label>
+          <input id="el_end" name="end_time" type="datetime-local" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="el_status">Initial Status</label>
+          <select id="el_status" name="status" class="form-control">
+            <option value="scheduled">Scheduled (Opens strictly during Start → End)</option>
+            <option value="live">Live (Active during Start → End)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Election</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

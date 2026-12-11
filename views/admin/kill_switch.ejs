@@ -1,0 +1,85 @@
+<%- include('partials/header', { pageTitle: 'Emergency Election Freeze (Kill Switch)' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/menubar', { activePage: 'kill_switch' }) %>
+
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>Emergency Election Freeze <small>Instant Polling Kill Switch</small></h1>
+    <ol class="breadcrumb">
+      <li><a href="/admin/home">Home</a></li>
+      <li class="active">Emergency Freeze</li>
+    </ol>
+  </section>
+
+  <section class="content">
+    <%- include('partials/alerts') %>
+
+    <% if (isFrozen) { %>
+      <div class="callout callout-danger">
+        <h4>POLLING SYSTEM IS CURRENTLY FROZEN</h4>
+        <p style="margin:0;">All active elections have been paused. Voters cannot access the EVM ballot paper or cast votes until you resume elections below.</p>
+      </div>
+    <% } else { %>
+      <div class="callout callout-success">
+        <h4>POLLING SYSTEM IS OPERATIONAL (LIVE)</h4>
+        <p style="margin:0;"><strong><%= liveCount %></strong> live election(s) currently accepting AES-256-CBC encrypted ballots.</p>
+      </div>
+    <% } %>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="box box-solid box-danger">
+          <div class="box-header with-border">
+            <h3 class="box-title">Emergency Freeze Command</h3>
+          </div>
+          <div class="box-body">
+            <p>Immediately pauses all live elections across every constituency and logs a high-priority audit alert.</p>
+            <button type="button" class="btn btn-danger btn-lg btn-block" data-open-modal="freezeConfirmModal">
+              ACTIVATE EMERGENCY FREEZE (PAUSE ALL LIVE POLLS)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="box box-solid box-success">
+          <div class="box-header with-border">
+            <h3 class="box-title">Resume Elections Command</h3>
+          </div>
+          <div class="box-body">
+            <p>Restores all paused elections back to <strong>LIVE</strong> status so verified voters can continue casting ballots.</p>
+            <form method="POST" action="/admin/kill-switch-action">
+              <input type="hidden" name="action" value="resume">
+              <button type="submit" class="btn btn-success btn-lg btn-block">
+                RESUME ALL PAUSED ELECTIONS
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop-custom" id="freezeConfirmModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog-custom">
+    <div class="modal-header-custom">
+      <h4>Confirm Emergency Election Freeze</h4>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <div class="modal-body-custom">
+      <p style="margin:0; font-size:14.5px; color:#991b1b;">
+        <strong>Warning:</strong> Executing the Emergency Freeze will immediately halt live voting on all EVM terminals. Are you sure you want to proceed?
+      </p>
+    </div>
+    <div class="modal-footer-custom">
+      <button type="button" class="btn btn-default" data-close-modal>Cancel</button>
+      <form method="POST" action="/admin/kill-switch-action" class="inline-form">
+        <input type="hidden" name="action" value="freeze">
+        <button type="submit" class="btn btn-danger">Yes, Freeze All Polls Now</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= t('ভারতের নির্বাচন কমিশন — ডিজিটাল ভোটিং ও নাগরিক পোর্টাল', 'Election Commission of India — Digital Voting & Citizen Portal') %></title>
+  <meta name="description" content="Official Election Commission Digital Voting Portal: Digital Voting Login, Voter Services (Profile/KYC Update & 4-Page Form 6), and Admin/BLO Control Portal.">
+  <meta property="og:title" content="ECI Digital EVM &amp; Voting Portal">
+  <meta property="og:description" content="Access Digital Voting Login, Voter Services &amp; New Voter Application (Form 6), and Admin/BLO Portal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background-color: #070e1d;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .page-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(217, 119, 6, 0.22), transparent 50%),
+        linear-gradient(135deg, #070f21 0%, #0e1e3a 55%, #091326 100%);
+    }
+    .page-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .page-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 14, 24, 0.16) 0%,
+        rgba(10, 14, 24, 0.06) 45%,
+        rgba(8, 12, 22, 0.28) 100%
+      );
+    }
+
+    .tricolor-stripe {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #f97316 0%, #f97316 33.33%,
+        #ffffff 33.33%, #ffffff 66.66%,
+        #16a34a 66.66%, #16a34a 100%
+      );
+      flex-shrink: 0;
+    }
+
+    /* Clean Website Header: Indian National Icon + Brand & One-Click Language Toggle Only */
+    .topbar {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: 'Hind Siliguri', 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .brand-link img { width: 42px; height: 42px; flex-shrink: 0; }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(10, 18, 36, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lang-btn:hover { color: #ffffff; }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 14px 16px; gap: 12px; }
+      .brand-link { font-size: 16px; gap: 9px; }
+      .brand-link img { width: 34px; height: 34px; }
+      .lang-btn { padding: 5px 10px; font-size: 12.5px; }
+    }
+
+    /* Hero + Unique 3-Pavilion Portal Gateway */
+    .gateway-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 8px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    @media (max-width: 640px) {
+      .gateway-main { padding: 14px 16px 28px; gap: 20px; }
+    }
+
+    .hero-block {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      border-radius: 16px;
+      background: rgba(10, 17, 32, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fde68a;
+      margin: 0 0 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    }
+    .hero-title {
+      font-family: 'Hind Siliguri', 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.18;
+      margin: 0 0 8px;
+      color: #ffffff;
+      text-wrap: balance;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+    .hero-subtitle {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #f8fafc;
+      margin: 0 auto 10px;
+      max-width: 640px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #f1f5f9;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    }
+    .hero-meta .sep { color: rgba(241, 245, 249, 0.55); }
+    .hero-meta strong { color: #ffffff; font-weight: 700; }
+
+    /* Unique Architectural Smoked-Glass Triptych Cards */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      align-items: stretch;
+      margin-top: auto;
+    }
+    @media (max-width: 980px) {
+      .portal-grid { grid-template-columns: 1fr; max-width: 500px; width: 100%; margin: 0 auto; gap: 18px; }
+    }
+
+    .portal-box {
+      position: relative;
+      background: linear-gradient(165deg, rgba(10, 18, 34, 0.62) 0%, rgba(8, 15, 30, 0.68) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f8fafc;
+      border-radius: 24px 6px 24px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.42);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .portal-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, #3b82f6);
+    }
+    .portal-box::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 18px 3px 18px 3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .portal-box:hover {
+      transform: translateY(-6px);
+      border-color: var(--card-border-hover, rgba(147, 197, 253, 0.65));
+      box-shadow: 0 26px 52px rgba(2, 6, 23, 0.54);
+    }
+
+    .box-evm {
+      --card-accent: linear-gradient(90deg, #3b82f6 0%, #38bdf8 100%);
+      --card-border-hover: rgba(96, 165, 250, 0.55);
+      --card-glow: rgba(59, 130, 246, 0.14);
+      --card-num: #93c5fd;
+    }
+    .box-services {
+      --card-accent: linear-gradient(90deg, #f97316 0%, #fbbf24 52%, #10b981 100%);
+      --card-border-hover: rgba(52, 211, 153, 0.58);
+      --card-glow: rgba(16, 185, 129, 0.14);
+      --card-num: #6ee7b7;
+    }
+    .box-admin {
+      --card-accent: linear-gradient(90deg, #f59e0b 0%, #fde68a 100%);
+      --card-border-hover: rgba(251, 191, 36, 0.58);
+      --card-glow: rgba(245, 158, 11, 0.14);
+      --card-num: #fcd34d;
+    }
+
+    .box-body {
+      padding: 18px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: radial-gradient(circle at 92% 8%, var(--card-glow, transparent), transparent 56%);
+    }
+
+    .box-crest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .crest-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .box-medallion {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px 4px 14px 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .medallion-evm { background: rgba(37, 99, 235, 0.22); color: #93c5fd; }
+    .medallion-services { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .medallion-admin { background: rgba(217, 119, 6, 0.24); color: #fcd34d; }
+
+    .box-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+    }
+
+    .box-index-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--card-num, #cbd5e1);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .portal-box h2 {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 0 0 6px;
+      color: #ffffff;
+    }
+    .box-sub-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--card-num, #cbd5e1);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .portal-box p.box-desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin: 0 0 18px;
+    }
+
+    .feature-lines {
+      list-style: none;
+      margin: auto 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .feature-lines li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .feature-mark {
+      color: var(--card-num, #93c5fd);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .box-dock {
+      padding: 16px 26px 24px;
+      background: rgba(5, 11, 24, 0.55);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .box-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 12px 4px 12px 4px;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+    .box-action:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .box-action:active { transform: scale(0.985); }
+    .action-arrow {
+      font-size: 17px;
+      transition: transform 0.16s ease;
+    }
+    .box-action:hover .action-arrow { transform: translateX(3px); }
+
+    .action-evm { background: #2563eb; color: #ffffff; }
+    .action-evm:hover { background: #1d4ed8; }
+
+    .action-services { background: #059669; color: #ffffff; }
+    .action-services:hover { background: #047857; }
+
+    .action-admin { background: #d97706; color: #ffffff; }
+    .action-admin:hover { background: #b45309; }
+
+    .portal-footer {
+      width: 100%;
+      border-top: 1px solid rgba(226, 232, 240, 0.14);
+      background: rgba(5, 10, 22, 0.78);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+    .portal-footer .copy-line {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .box-body { padding: 22px 20px 18px; }
+      .box-dock { padding: 14px 20px 20px; }
+      .portal-box h2 { font-size: 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .portal-box, .box-action, .action-arrow { transition: none; }
+      .portal-box:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-backdrop" aria-hidden="true">
+    <img src="/assets/aistudio/vote-bg_0d3f44b7.png" alt="" referrerpolicy="no-referrer">
+  </div>
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="tricolor-stripe"></div>
+
+  <header class="topbar">
+    <a href="/" class="brand-link">
+      <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
+      <span><%= t('ভারতের নির্বাচন কমিশন', 'Election Commission of India') %></span>
+    </a>
+
+    <%- include('partials/lang_toggle') %>
+  </header>
+
+  <main class="gateway-main">
+    <section class="hero-block">
+      <p class="hero-kicker"><%= t('ভারতের নির্বাচন কমিশন · ' + electionTitle, 'Election Commission of India · ' + electionTitle) %></p>
+      <h1 class="hero-title"><%= t('ডিজিটাল ইভিএম ও নির্বাচনী পরিষেবা পোর্টাল', 'Digital EVM & Electoral Services Portal') %></h1>
+      <p class="hero-subtitle">
+        <%= t(
+          'নিরাপদ AES-256-CBC এনক্রিপ্টেড ভোটিং, ভোটার লগইন ও নতুন ভোটার আবেদন (৪ পাতার Form 6) এবং অ্যাডমিন/বিএলও কন্ট্রোল প্যানেল — নিচের তিনটি পোর্টালের মধ্য থেকে আপনার প্রয়োজনীয় বিভাগটি নির্বাচন করুন।',
+          'Secure AES-256-CBC encrypted voting, voter self-service & 4-page Indian Form 6 enrollment, and official Admin/BLO control — choose your portal below.'
+        ) %>
+      </p>
+      <div class="hero-meta">
+        <% if (scheduleState && scheduleState.isOpen && activeElection) { %>
+          <span><strong><%= t('নির্ধারিত ভোটগ্রহণ চালু:', 'Scheduled Polling ON:') %></strong> <%= activeElection.title %></span>
+        <% } else if (scheduleState && scheduleState.nextScheduledElection) { %>
+          <span><strong><%= t('ভোটগ্রহণ বন্ধ (পরবর্তী শিডিউল):', 'Polling OFF (Next Schedule):') %></strong> <%= scheduleState.nextScheduledElection.title %></span>
+        <% } else { %>
+          <span><strong><%= t('ভোটগ্রহণের অবস্থা:', 'Polling Status:') %></strong> <%= t('বর্তমানে বন্ধ (OFF)', 'Currently OFF') %></span>
+        <% } %>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span><%= totalVoters %> <%= t('নিবন্ধিত ভোটার', 'Registered Voters') %></span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span><%= t('SHA-256 ব্যালট সুরক্ষা', 'SHA-256 Ballot Integrity') %></span>
+      </div>
+    </section>
+
+    <section class="portal-grid" aria-label="<%= t('পোর্টাল প্রবেশ বিভাগসমূহ', 'Portal Access Sections') %>">
+      <!-- Box 1: Digital Voting Login -->
+      <article class="portal-box box-evm">
+        <div class="box-body">
+          <div class="box-crest-row">
+            <div class="crest-left">
+              <div class="box-medallion medallion-evm" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 12l2 2 4-4"/>
+                  <rect x="3" y="4" width="18" height="14" rx="2"/>
+                  <path d="M2 20h20"/>
+                </svg>
+              </div>
+              <div class="box-kicker"><%= t('ইভিএম পোলিং পোর্টাল', 'EVM Polling Portal') %></div>
+            </div>
+            <span class="box-index-num" aria-hidden="true">01</span>
+          </div>
+
+          <h2><%= t('ডিজিটাল ভোটিং লগইন', 'Digital Voting Login') %></h2>
+          <div class="box-sub-label"><%= t('শুধুমাত্র বৈধ ভোটারদের ভোটদান', 'Verified Voters EVM Ballot Access') %></div>
+          <p class="box-desc">
+            <%= t(
+              'বৈধ ভোটাররা তাঁদের EPIC নম্বর, পাসওয়ার্ড, ৬-অঙ্কের OTP এবং আধার লিংকড বায়োমেট্রিক লক যাচাইকরণের মাধ্যমে ডিজিটাল ইভিএম ব্যালটে ভোট দিতে পারবেন।',
+              'Verified voters sign in with EPIC ID, password, 6-digit OTP, and Aadhaar-linked Biometric Lock verification to cast an encrypted EVM ballot.'
+            ) %>
+          </p>
+
+          <ul class="feature-lines">
+            <li>
+              <span class="feature-mark">1.</span>
+              <span><%= t('EPIC, OTP ও আধার বায়োমেট্রিক লক সুরক্ষা', 'EPIC, 6-digit OTP & Aadhaar Biometric Lock') %></span>
+            </li>
+            <li>
+              <span class="feature-mark">2.</span>
+              <span><%= t('গোপন ইভিএম ব্যালট ও ব্লকচেইন রসিদ', 'Secret EVM ballot & blockchain receipt') %></span>
+            </li>
+          </ul>
+        </div>
+        <div class="box-dock">
+          <a href="/voter/login" class="box-action action-evm">
+            <span><%= t('ভোটার লগইন করুন', 'Sign In to Vote') %></span>
+            <span class="action-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Box 2: Voter Services & New Voter Enrollment (Voter Login + 4-Page Form 6) -->
+      <article class="portal-box box-services">
+        <div class="box-body">
+          <div class="box-crest-row">
+            <div class="crest-left">
+              <div class="box-medallion medallion-services" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="8.5" cy="7" r="4"/>
+                  <polyline points="17 11 19 13 23 9"/>
+                </svg>
+              </div>
+              <div class="box-kicker"><%= t('ভোটার পোর্টাল ও নিবন্ধন', 'Voter Portal & Enrollment') %></div>
+            </div>
+            <span class="box-index-num" aria-hidden="true">02</span>
+          </div>
+
+          <h2><%= t('ভোটার সেবা ও নতুন আবেদন', 'Voter Services & Enrollment') %></h2>
+          <div class="box-sub-label"><%= t('ভোটার লগইন (তথ্য/নথি আপডেট) ও নতুন ফর্ম ৬', 'Voter Login (Profile/KYC) & 4-Page Form 6') %></div>
+          <p class="box-desc">
+            <%= t(
+              'নিবন্ধিত ভোটাররা লগইন করে তথ্য, ঠিকানা ও KYC নথিপত্র আপডেট করুন, অথবা নতুন ভোটার হিসেবে ভারতের নিয়মে ৪ পাতার Form 6 জমা দিন।',
+              'Registered voters can sign in to update personal info, address, or KYC documents, and new citizens can submit the 4-page Indian Form 6.'
+            ) %>
+          </p>
+
+          <ul class="feature-lines">
+            <li>
+              <span class="feature-mark">1.</span>
+              <span><%= t('ভোটার লগইন — তথ্য, ঠিকানা ও নথিপত্র আপডেট', 'Voter Login — Update info, address & KYC proofs') %></span>
+            </li>
+            <li>
+              <span class="feature-mark">2.</span>
+              <span><%= t('নতুন ভোটার আবেদন — ৪ পাতার বিস্তারিত Form 6', 'New Voter Application — 4-Page Indian Form 6') %></span>
+            </li>
+          </ul>
+        </div>
+        <div class="box-dock">
+          <a href="/voter/register" class="box-action action-services">
+            <span><%= t('ভোটার সেবা ও আবেদন খুলুন', 'Open Voter Services') %></span>
+            <span class="action-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Box 3: Official Admin & BLO Sign-In -->
+      <article class="portal-box box-admin">
+        <div class="box-body">
+          <div class="box-crest-row">
+            <div class="crest-left">
+              <div class="box-medallion medallion-admin" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </div>
+              <div class="box-kicker"><%= t('নির্বাচন কমিশন নিয়ন্ত্রণ', 'Election Commission Control') %></div>
+            </div>
+            <span class="box-index-num" aria-hidden="true">03</span>
+          </div>
+
+          <h2><%= t('অ্যাডমিন সাইন-ইন', 'Admin Sign-In') %></h2>
+          <div class="box-sub-label"><%= t('অ্যাডমিন লগইন ও বিএলও (BLO) লগইন', 'Admin Login & BLO Officer Login') %></div>
+          <p class="box-desc">
+            <%= t(
+              'নির্বাচন কমিশনের অ্যাডমিন ও বিএলও কর্মকর্তাদের জন্য BLO/ERO KYC অনুমোদন, নির্বাচন পরিচালনা, ব্লকচেইন লেজার ও ভোট গণনা ড্যাশবোর্ড।',
+              'Dedicated access for Election Commission Administrators and Booth Level Officers (BLO) covering KYC verification, polling, and encrypted tallying.'
+            ) %>
+          </p>
+
+          <ul class="feature-lines">
+            <li>
+              <span class="feature-mark">1.</span>
+              <span><%= t('অ্যাডমিন লগইন — নির্বাচন, ERO ও ভোট গণনা', 'Admin Login — Polling, ERO approval & tally') %></span>
+            </li>
+            <li>
+              <span class="feature-mark">2.</span>
+              <span><%= t('বিএলও লগইন — ফিল্ড KYC ও Form 6 যাচাই', 'BLO Login — Field KYC & Form 6 review') %></span>
+            </li>
+          </ul>
+        </div>
+        <div class="box-dock">
+          <a href="/admin" class="box-action action-admin">
+            <span><%= t('অ্যাডমিন / বিএলও সাইন-ইন', 'Admin / BLO Sign-In') %></span>
+            <span class="action-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="copy-line">
+      <%= t(
+        'ভারতের নির্বাচন কমিশন — ডিজিটাল ইভিএম ও এনক্রিপ্টেড ব্যালট সিস্টেম © ২০২৬',
+        'Election Commission of India — Digital EVM & Encrypted Ballot System © 2026'
+      ) %>
+    </div>
+  </footer>
+</body>
+</html>
