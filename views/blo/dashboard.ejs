@@ -3,88 +3,574 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= t('বিএলও ভেরিফিকেশন ড্যাশবোর্ড — ভারতের নির্বাচন কমিশন', 'BLO Verification Dashboard — Election Commission of India') %></title>
-  <meta name="description" content="Booth Level Officer (BLO) Field Verification Dashboard for reviewing Form 6 New Voter Applications.">
+  <title><%= t('বিএলও (BLO) অ্যাপ ড্যাশবোর্ড — ভারতের নির্বাচন কমিশন', 'BLO App Dashboard — Election Commission of India') %></title>
+  <meta name="description" content="Official Election Commission of India Booth Level Officer (BLO) Dashboard for Field Verification, Electoral Roll, Forms 6/6A/6B/7/8, H2H Survey, AMF/EMF Facilities, and Citizen Callbacks.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --eci-navy: #0f2c59;
+      --eci-navy-dark: #0a1f40;
+      --eci-saffron: #ff9933;
+      --eci-saffron-text: #b45309;
+      --eci-green: #047857;
+      --eci-red: #b91c1c;
+      --eci-canvas: #f8fafc;
+      --eci-surface: #ffffff;
+      --eci-border: #e2e8f0;
+      --eci-text: #0f172a;
+      --eci-muted: #475569;
+      --eci-subtle: #64748b;
+    }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; min-height: 100%; }
-    body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
-    .tricolor-bar { height: 4px; background: linear-gradient(90deg, #f97316 0%, #f97316 33.33%, #ffffff 33.33%, #ffffff 66.66%, #16a34a 66.66%, #16a34a 100%); }
-    .topbar { background: #0f172a; color: #ffffff; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-    .brand { display: inline-flex; align-items: center; gap: 12px; color: #ffffff; text-decoration: none; font-size: 18px; font-weight: 700; white-space: nowrap; }
-    .brand img { width: 38px; height: 38px; }
-    .user-zone { display: flex; align-items: center; gap: 14px; }
-    .lang-switch { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
-    .lang-btn { padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 700; color: #cbd5e1; text-decoration: none; white-space: nowrap; }
-    .lang-btn.active { background: #ffffff; color: #0f172a; }
-    .officer-meta { text-align: right; font-size: 13px; line-height: 1.3; }
-    .officer-meta strong { display: block; color: #ffffff; }
-    .officer-meta span { color: #fcd34d; font-size: 12px; }
-    .btn-logout { padding: 8px 16px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: #ffffff; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+    html, body { margin: 0; padding: 0; min-height: 100%; overflow-x: hidden; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: var(--eci-canvas);
+      color: var(--eci-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .mono, code {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .tricolor-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.33%, #ffffff 33.33%, #ffffff 66.66%, #138808 66.66%, #138808 100%);
+      flex-shrink: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--eci-navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16.5px;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .brand img { width: 34px; height: 34px; flex-shrink: 0; }
+    .brand-short { display: none; }
+    .booth-context {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .booth-context strong { color: #fde68a; font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .lang-btn {
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .lang-btn.active { background: #ffffff; color: var(--eci-navy); }
+    .officer-chip { display: flex; align-items: center; gap: 10px; }
+    .officer-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: #1e3a6d;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .officer-meta { text-align: right; font-size: 12.5px; line-height: 1.25; }
+    .officer-meta strong { display: block; color: #ffffff; font-weight: 600; }
+    .officer-meta span { color: #fcd34d; font-size: 11.5px; }
+    .btn-logout {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .btn-logout:hover { background: rgba(255, 255, 255, 0.18); }
 
-    .container { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 24px 44px; }
-    .page-head { margin-bottom: 24px; }
-    .page-kicker { font-size: 12.5px; font-weight: 600; color: #b45309; margin-bottom: 4px; }
-    .page-head h1 { margin: 0 0 6px; font-size: 26px; color: #0f172a; }
-    .page-head p { margin: 0; font-size: 14px; color: #475569; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
-    @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .officer-meta { display: none; } }
-    .stat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
-    .stat-label { font-size: 12.5px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
-    .stat-value { font-size: 28px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
-    .stat-value.amber { color: #b45309; }
-    .stat-value.blue { color: #1d4ed8; }
-    .stat-value.green { color: #047857; }
-    .alert-box { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 600; }
+    /* Mobile Context Sub-bar */
+    .mobile-context-bar {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--eci-border);
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--eci-muted);
+    }
+    .mobile-context-bar strong { color: var(--eci-navy); }
+
+    /* Shell Layout */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1px solid var(--eci-border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px 24px;
+    }
+    .sidebar-section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--eci-subtle);
+      padding: 8px 12px 6px;
+    }
+    .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover { background: #f1f5f9; color: var(--eci-navy); }
+    .nav-link.active {
+      background: var(--eci-navy);
+      color: #ffffff;
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-left svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--eci-saffron-text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .nav-link.active .nav-count { color: #fde68a; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px 0;
+      border-top: 1px solid var(--eci-border);
+      font-size: 12px;
+      color: var(--eci-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-footer a { color: var(--eci-navy); font-weight: 600; text-decoration: none; }
+    .sidebar-footer a:hover { text-decoration: underline; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    /* Main Content */
+    .main-viewport {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 40px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .page-kicker { font-size: 12.5px; font-weight: 600; color: var(--eci-saffron-text); margin-bottom: 3px; }
+    .page-head h1 { margin: 0 0 4px; font-size: 24px; color: var(--eci-navy); font-weight: 700; text-wrap: balance; }
+    .page-head p { margin: 0; font-size: 13.5px; color: var(--eci-muted); }
+
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
     .alert-ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
     .alert-err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
-    .panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-    .panel-head { padding: 18px 22px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .panel-head h2 { margin: 0; font-size: 18px; color: #0f172a; }
-    .panel-sub { font-size: 13px; color: #64748b; }
+
+    /* Grids & Cards */
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .form-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .quick-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .two-col-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--eci-surface);
+      border: 1px solid var(--eci-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--eci-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--eci-navy); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-meta { font-size: 12px; color: var(--eci-subtle); margin-top: 6px; }
+    .kpi-value.green { color: var(--eci-green); }
+    .kpi-value.amber { color: var(--eci-saffron-text); }
+
+    .form-box {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: #ffffff;
+      border: 1px solid var(--eci-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .form-box:hover { border-color: var(--eci-navy); transform: translateY(-1px); }
+    .form-box-code { font-size: 13px; font-weight: 700; color: var(--eci-navy); }
+    .form-box-desc { font-size: 12px; color: var(--eci-subtle); margin: 2px 0 8px; }
+    .form-box-count { font-size: 20px; font-weight: 700; color: var(--eci-saffron-text); font-variant-numeric: tabular-nums; }
+    .form-box-sub { font-size: 11.5px; color: var(--eci-muted); font-weight: 500; margin-left: 4px; }
+
+    .action-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: #ffffff;
+      border: 1px solid var(--eci-border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .action-card:hover { border-color: var(--eci-navy); transform: translateY(-1px); }
+    .action-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: var(--eci-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .action-card h3 { margin: 0 0 3px; font-size: 14.5px; color: var(--eci-navy); }
+    .action-card p { margin: 0; font-size: 12.5px; color: var(--eci-muted); line-height: 1.45; }
+
+    /* Panels & Tables */
+    .panel {
+      background: #ffffff;
+      border: 1px solid var(--eci-border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .panel-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--eci-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-head h2 { margin: 0; font-size: 16.5px; color: var(--eci-navy); font-weight: 700; }
+    .panel-sub { font-size: 12.5px; color: var(--eci-subtle); }
+    .panel-body { padding: 18px; }
+
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-    th { background: #f8fafc; font-size: 12.5px; font-weight: 700; color: #475569; white-space: nowrap; }
-    .applicant-name { font-weight: 700; color: #0f172a; }
-    .meta-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #334155; }
-    .status-text { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--eci-border); vertical-align: middle; }
+    th { background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--eci-muted); white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    .primary-cell { font-weight: 700; color: var(--eci-text); }
+    .sub-cell { font-size: 12px; color: var(--eci-subtle); margin-top: 2px; }
+    .status-text { font-weight: 700; font-size: 12px; white-space: nowrap; }
     .st-pending { color: #b45309; }
     .st-blo { color: #1d4ed8; }
-    .st-ero { color: #047857; }
+    .st-ok { color: #047857; }
     .st-rej { color: #b91c1c; }
-    .action-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-    .btn { padding: 7px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; border: none; white-space: nowrap; }
-    .btn-docs { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
-    .btn-approve { background: #047857; color: #ffffff; }
-    .btn-reject { background: #dc2626; color: #ffffff; }
-    dialog.doc-dialog { border: 1px solid #cbd5e1; border-radius: 12px; padding: 0; max-width: 560px; width: calc(100% - 32px); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35); }
-    dialog.doc-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
-    .dlg-head { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
-    .dlg-head h3 { margin: 0; font-size: 16px; }
-    .dlg-body { padding: 18px 20px; max-height: 70vh; overflow-y: auto; }
-    .dlg-body img { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 14px; }
-    .dlg-foot { padding: 12px 20px; border-top: 1px solid #e2e8f0; text-align: right; }
-    .footer-note { text-align: center; padding: 14px 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; background: #ffffff; }
+
+    /* Controls, Forms, Filters */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-navy { background: var(--eci-navy); color: #ffffff; }
+    .btn-navy:hover { background: var(--eci-navy-dark); }
+    .btn-green { background: var(--eci-green); color: #ffffff; }
+    .btn-green:hover { background: #065f46; }
+    .btn-red { background: #dc2626; color: #ffffff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-outline { background: #ffffff; color: var(--eci-text); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-saffron { background: #c2410c; color: #ffffff; }
+    .btn-saffron:hover { background: #9a3412; }
+
+    .segmented-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      border: 1px solid var(--eci-border);
+    }
+    .seg-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--eci-muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--eci-navy); }
+    .seg-btn.active { background: #ffffff; color: var(--eci-navy); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--eci-border);
+    }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12.5px; font-weight: 600; color: #1e293b; }
+    .input, select.input, textarea.input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--eci-text);
+      background: #ffffff;
+    }
+    textarea.input { min-height: 78px; resize: vertical; }
+    .input:focus { outline: none; border-color: var(--eci-navy); box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.12); }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--eci-border);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--eci-text);
+    }
+    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--eci-navy); flex-shrink: 0; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--eci-green); border-radius: 999px; }
+
+    /* Accessible Dialog Modals */
+    dialog.blo-dialog {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0;
+      max-width: 820px;
+      width: calc(100% - 28px);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      color: var(--eci-text);
+    }
+    dialog.blo-dialog::backdrop { background: rgba(15, 23, 42, 0.62); }
+    .dlg-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--eci-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+    .dlg-head h3 { margin: 0; font-size: 16px; color: var(--eci-navy); }
+    .dlg-body { padding: 18px 20px; max-height: 76vh; overflow-y: auto; }
+    .dlg-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
+    .doc-preview-img { width: 100%; border: 1px solid var(--eci-border); border-radius: 8px; margin: 6px 0 14px; display: block; }
+    .kv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+    .kv-label { font-size: 11.5px; color: var(--eci-subtle); display: block; }
+    .kv-val { font-weight: 600; color: var(--eci-text); }
+    .empty-state { padding: 34px 20px; text-align: center; color: var(--eci-subtle); font-size: 13.5px; }
+
+    .footer-note {
+      text-align: center;
+      padding: 12px 20px;
+      font-size: 12px;
+      color: var(--eci-subtle);
+      border-top: 1px solid var(--eci-border);
+      background: #ffffff;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .booth-context { display: none; }
+      .mobile-context-bar { display: block; }
+      .form-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .quick-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      .main-viewport { padding: 18px 16px 32px; }
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col-grid, .dlg-split, .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .topbar-left { gap: 6px; min-width: 0; flex: 1; }
+      .menu-toggle { width: 36px; height: 36px; }
+      .brand { font-size: 14px; gap: 6px; overflow: hidden; }
+      .brand img { width: 28px; height: 28px; }
+      .brand-full { display: none; }
+      .brand-short { display: inline; overflow: hidden; text-overflow: ellipsis; }
+      .topbar-right { gap: 6px; }
+      .lang-switch { padding: 2px; gap: 2px; }
+      .lang-btn { padding: 4px 6px; font-size: 11px; }
+      .officer-chip { display: none; }
+      .btn-logout { min-height: 34px; padding: 5px 9px; font-size: 11.5px; }
+      .form-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid-5 > .form-box:last-child { grid-column: span 2; }
+      .quick-grid-3 { grid-template-columns: 1fr; }
+      .kv-list { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="tricolor-bar"></div>
+
   <header class="topbar">
-    <a href="/blo/dashboard" class="brand">
-      <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Indian National Icon') %>" referrerpolicy="no-referrer">
-      <span><%= t('বিএলও (BLO) ভেরিফিকেশন পোর্টাল', 'BLO Verification Portal') %></span>
-    </a>
-    <div class="user-zone">
+    <div class="topbar-left">
+      <button type="button" class="menu-toggle" id="bloMenuToggle" aria-label="<%= t('মেনু খুলুন', 'Open navigation menu') %>" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/blo/dashboard" class="brand">
+        <img src="/images/india-icon.svg" alt="<%= t('ভারতীয় জাতীয় প্রতীক', 'Election Commission Emblem') %>" referrerpolicy="no-referrer">
+        <span class="brand-full"><%= t('নির্বাচন কমিশন বিএলও পোর্টাল', 'Election Commission BLO Portal') %></span>
+        <span class="brand-short"><%= t('বিএলও পোর্টাল', 'BLO Portal') %></span>
+      </a>
+    </div>
+
+    <div class="booth-context">
+      <span><%= t('নির্ধারিত কেন্দ্র:', 'Assigned:') %> <strong>Kolkata North (AC-166)</strong></span>
+      <span aria-hidden="true">&middot;</span>
+      <span><%= t('পার্ট নং:', 'Part:') %> <strong>Part-118 / 124 / 072</strong></span>
+    </div>
+
+    <div class="topbar-right">
       <%- include('../partials/lang_toggle') %>
-      <div class="officer-meta">
-        <strong><%= bloUser.firstname %> <%= bloUser.lastname %></strong>
-        <span><%= t('বুথ লেভেল অফিসার', 'Booth Level Officer') %> &middot; <%= bloUser.username %></span>
+      <div class="officer-chip">
+        <div class="officer-meta">
+          <strong><%= bloUser.firstname %> <%= bloUser.lastname %></strong>
+          <span>BLO &middot; <%= bloUser.username %></span>
+        </div>
+        <img src="<%= assetUrl(bloUser.photo, '/images/avatar-man.svg') %>" alt="<%= bloUser.firstname %>" class="officer-avatar" referrerpolicy="no-referrer">
       </div>
       <form method="POST" action="/blo/logout" style="margin:0;">
         <button type="submit" class="btn-logout"><%= t('সাইন আউট', 'Sign Out') %></button>
@@ -92,150 +578,202 @@
     </div>
   </header>
 
-  <main class="container">
-    <section class="page-head">
-      <div class="page-kicker"><%= t('ধাপ ১ ফিল্ড ভেরিফিকেশন · ' + electionTitle, 'Stage 1 Field Verification · ' + electionTitle) %></div>
-      <h1><%= t('Form 6 নতুন ভোটার আবেদন যাচাইকরণ বোর্ড', 'Form 6 New Voter Verification Board') %></h1>
-      <p><%= t('বুথ লেভেল অফিসার হিসেবে আবেদনকারীর তথ্য ও নথিপত্র যাচাই করে অনুমোদন দিন এবং চূড়ান্ত EPIC তৈরির জন্য ERO-এর কাছে পাঠান।', 'Review applicant details and KYC proofs as Booth Level Officer, then approve and forward to ERO for EPIC issuance.') %></p>
-    </section>
+  <div class="mobile-context-bar">
+    <strong>Kolkata North (AC-166)</strong> &middot; Part-118, 124, 072 &middot; <%= bloUser.firstname %> <%= bloUser.lastname %> (<%= bloUser.username %>)
+  </div>
 
-    <% if (success) { %>
-      <div class="alert-box alert-ok" role="status"><%= success %></div>
-    <% } %>
-    <% if (error) { %>
-      <div class="alert-box alert-err" role="alert"><%= error %></div>
-    <% } %>
+  <div class="drawer-backdrop" id="bloDrawerBackdrop"></div>
 
-    <section class="stats-grid" aria-label="<%= t('আবেদনের সারসংক্ষেপ', 'Application Summary') %>">
-      <div class="stat-card">
-        <div class="stat-label"><%= t('BLO যাচাই বাকি', 'Pending BLO Review') %></div>
-        <div class="stat-value amber"><%= stats.pendingBlo %></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label"><%= t('ERO-এর কাছে প্রেরিত', 'Forwarded to ERO') %></div>
-        <div class="stat-value blue"><%= stats.forwardedToEro %></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label"><%= t('চূড়ান্ত তালিকাভুক্ত', 'ERO Enrolled') %></div>
-        <div class="stat-value green"><%= stats.enrolledCount %></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label"><%= t('মোট Form 6 আবেদন', 'Total Form 6 Applications') %></div>
-        <div class="stat-value"><%= stats.total %></div>
-      </div>
-    </section>
+  <div class="app-shell">
+    <aside class="sidebar" id="bloSidebar" aria-label="<%= t('বিএলও নেভিগেশন', 'BLO Modules Navigation') %>">
+      <div class="sidebar-section-label"><%= t('ইসিআই বিএলও অ্যাপ মডিউল', 'ECI BLO App Modules') %></div>
+      <nav>
+        <ul class="nav-list">
+          <li>
+            <a href="/blo/dashboard?tab=overview" class="nav-link <%= activeTab === 'overview' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span><%= t('ড্যাশবোর্ড ওভারভিউ', 'Dashboard Overview') %></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=checklist" class="nav-link <%= activeTab === 'checklist' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span><%= t('ফিল্ড ভেরিফিকেশন (চেকলিস্ট)', 'Field Verification (Checklist)') %></span>
+              </span>
+              <% const totalChecklistPending = stats.form6Pending + stats.form6APending + stats.form6BPending + stats.form7Pending + stats.form8Pending; %>
+              <% if (totalChecklistPending > 0) { %><span class="nav-count"><%= totalChecklistPending %></span><% } %>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=roll" class="nav-link <%= activeTab === 'roll' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span><%= t('ভোটার তালিকা (BLO Register)', 'Electoral Roll (Voter List)') %></span>
+              </span>
+              <span class="nav-count"><%= stats.totalElectors %></span>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=forms" class="nav-link <%= activeTab === 'forms' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                <span><%= t('নতুন ফর্ম জমা (6, 6A, 6B, 7, 8)', 'Submit Forms (6, 6A, 6B, 7, 8)') %></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=h2h" class="nav-link <%= activeTab === 'h2h' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span><%= t('বাড়ি-বাড়ি (H2H) সার্ভে', 'House-to-House (H2H) Survey') %></span>
+              </span>
+              <span class="nav-count"><%= stats.verifiedHouseholds %>/<%= stats.totalHouseholds %></span>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=facilities" class="nav-link <%= activeTab === 'facilities' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span><%= t('পোলিং স্টেশন সুবিধা (AMF/EMF)', 'Polling Facilities (AMF/EMF)') %></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=requests" class="nav-link <%= activeTab === 'requests' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span><%= t('কলব্যাক ও নাগরিক অভিযোগ', 'Book a Call & Citizen Requests') %></span>
+              </span>
+              <% const reqPending = stats.callbacksPending + stats.grievancesPending; %>
+              <% if (reqPending > 0) { %><span class="nav-count"><%= reqPending %></span><% } %>
+            </a>
+          </li>
+          <li>
+            <a href="/blo/dashboard?tab=reports" class="nav-link <%= activeTab === 'reports' ? 'active' : '' %>">
+              <span class="nav-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span><%= t('ASD তালিকা ও রিপোর্ট ডাউনলোড', 'ASD List & Reports') %></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </nav>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2><%= t('Form 6 আবেদন তালিকা', 'Form 6 Applications') %></h2>
-        <span class="panel-sub"><%= t('শুধুমাত্র ধাপ ১ (BLO Verification) অনুমোদন বা বাতিল করা যাবে', 'Stage 1 BLO field verification actions only') %></span>
+      <div class="sidebar-footer">
+        <div><%= t('সক্রিয় নির্বাচন:', 'Active Election:') %> <strong><%= electionTitle %></strong></div>
+        <a href="/">&larr; <%= t('মূল ECI ওয়েবসাইটে ফিরে যান', 'Return to ECI Home') %></a>
       </div>
+    </aside>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th><%= t('রেফারেন্স নম্বর', 'Ref No') %></th>
-              <th><%= t('আবেদনকারী', 'Applicant') %></th>
-              <th><%= t('কেন্দ্র ও পরিচয়পত্র', 'Constituency & NID') %></th>
-              <th><%= t('নথিপত্র', 'Documents') %></th>
-              <th><%= t('অবস্থা', 'Status') %></th>
-              <th><%= t('বিএলও অ্যাকশন', 'BLO Action') %></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% applications.forEach(function(app) { %>
-              <tr>
-                <td>
-                  <strong><%= app.ref_no %></strong>
-                  <% if (app.epic_no) { %>
-                    <div class="meta-sub">EPIC: <code><%= app.epic_no %></code></div>
-                  <% } %>
-                </td>
-                <td>
-                  <div class="applicant-name">
-                    <%= app.firstname %> <%= app.lastname %>
-                    <% if (app.firstname_bn) { %> (<%= app.firstname_bn %> <%= app.lastname_bn %>)<% } %>
-                  </div>
-                  <div class="meta-sub">Mob: <%= app.mobile %> &middot; <%= app.relative_type %>: <%= app.relative_name %></div>
-                </td>
-                <td>
-                  <div><%= app.constituency %></div>
-                  <div class="meta-sub"><code><%= app.nid_number %></code></div>
-                </td>
-                <td>
-                  <button type="button" class="btn btn-docs" onclick="document.getElementById('blo-doc-<%= app.id %>').showModal()"><%= t('নথি দেখুন', 'View Docs') %></button>
-                </td>
-                <td>
-                  <% if (app.status === 'PENDING_BLO') { %>
-                    <span class="status-text st-pending"><%= t('BLO যাচাই বাকি', 'PENDING BLO') %></span>
-                  <% } else if (app.status === 'BLO_APPROVED') { %>
-                    <span class="status-text st-blo"><%= t('BLO অনুমোদিত', 'BLO APPROVED') %></span>
-                  <% } else if (app.status === 'ERO_APPROVED') { %>
-                    <span class="status-text st-ero"><%= t('ERO তালিকাভুক্ত', 'ERO APPROVED') %></span>
-                  <% } else { %>
-                    <span class="status-text st-rej"><%= app.status.replace('_', ' ') %></span>
-                  <% } %>
-                </td>
-                <td>
-                  <% if (app.status === 'PENDING_BLO') { %>
-                    <div class="action-row">
-                      <form method="POST" action="/blo/kyc-action" style="margin:0;">
-                        <input type="hidden" name="id" value="<%= app.id %>">
-                        <input type="hidden" name="action" value="approve">
-                        <button type="submit" class="btn btn-approve"><%= t('BLO অনুমোদন', 'BLO Approve') %></button>
-                      </form>
-                      <form method="POST" action="/blo/kyc-action" style="margin:0;">
-                        <input type="hidden" name="id" value="<%= app.id %>">
-                        <input type="hidden" name="action" value="reject">
-                        <button type="submit" class="btn btn-reject"><%= t('বাতিল', 'Reject') %></button>
-                      </form>
-                    </div>
-                  <% } else if (app.status === 'BLO_APPROVED') { %>
-                    <span class="meta-sub"><%= t('ERO অনুমোদনের অপেক্ষায়', 'Awaiting ERO approval') %></span>
-                  <% } else if (app.status === 'ERO_APPROVED') { %>
-                    <span class="meta-sub"><%= t('ভোটার তালিকায় অন্তর্ভুক্ত', 'Enrolled in Electoral Roll') %></span>
-                  <% } else { %>
-                    <span class="meta-sub"><%= t('বাতিলকৃত', 'Rejected') %></span>
-                  <% } %>
-                </td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <main class="main-viewport">
+      <% if (success) { %>
+        <div class="alert-box alert-ok" role="status"><%= success %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert-box alert-err" role="alert"><%= error %></div>
+      <% } %>
 
-    <% applications.forEach(function(app) { %>
-      <dialog id="blo-doc-<%= app.id %>" class="doc-dialog">
-        <div class="dlg-head">
-          <h3><%= t('KYC নথি', 'KYC Documents') %> &mdash; <%= app.ref_no %> (<%= app.firstname %> <%= app.lastname %>)</h3>
-          <button type="button" class="btn btn-docs" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
-        </div>
-        <div class="dlg-body">
-          <% const dobSrc = assetUrl(app.dob_doc_file, '/images/doc-birth.svg'); const addrSrc = assetUrl(app.address_doc_file, '/images/doc-address.svg'); %>
-          <p><strong><%= t('জন্ম তারিখের প্রমাণপত্র', 'Date of Birth Proof') %><%= app.dob_doc_type ? ' (' + app.dob_doc_type + ')' : '' %>:</strong> <%= app.dob_doc_ref || '' %></p>
-          <% if (dobSrc.toLowerCase().endsWith('.pdf')) { %>
-            <p><a href="<%= dobSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-docs"><%= t('আপলোডকৃত PDF খুলুন', 'Open Uploaded PDF') %></a></p>
-          <% } else { %>
-            <img src="<%= dobSrc %>" alt="DOB Proof" referrerpolicy="no-referrer">
-          <% } %>
-          <p><strong><%= t('ঠিকানার প্রমাণপত্র', 'Residential Address Proof') %><%= app.address_doc_type ? ' (' + app.address_doc_type + ')' : '' %>:</strong> <%= app.address_doc_ref || '' %></p>
-          <% if (addrSrc.toLowerCase().endsWith('.pdf')) { %>
-            <p><a href="<%= addrSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-docs"><%= t('আপলোডকৃত PDF খুলুন', 'Open Uploaded PDF') %></a></p>
-          <% } else { %>
-            <img src="<%= addrSrc %>" alt="Address Proof" referrerpolicy="no-referrer">
-          <% } %>
-        </div>
-        <div class="dlg-foot">
-          <button type="button" class="btn btn-docs" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
-        </div>
-      </dialog>
-    <% }); %>
-  </main>
+      <% if (activeTab === 'overview') { %>
+        <%- include('./partials/tab_overview') %>
+      <% } else if (activeTab === 'checklist') { %>
+        <%- include('./partials/tab_checklist') %>
+      <% } else if (activeTab === 'roll') { %>
+        <%- include('./partials/tab_roll') %>
+      <% } else if (activeTab === 'forms') { %>
+        <%- include('./partials/tab_forms') %>
+      <% } else if (activeTab === 'h2h') { %>
+        <%- include('./partials/tab_h2h') %>
+      <% } else if (activeTab === 'facilities') { %>
+        <%- include('./partials/tab_facilities') %>
+      <% } else if (activeTab === 'requests') { %>
+        <%- include('./partials/tab_requests') %>
+      <% } else { %>
+        <%- include('./partials/tab_reports') %>
+      <% } %>
+    </main>
+  </div>
 
   <footer class="footer-note">
-    <%= t('ভারতের নির্বাচন কমিশন — বিএলও ভেরিফিকেশন পোর্টাল © ২০২৬', 'Election Commission of India — Booth Level Officer Verification Portal © 2026') %>
+    <%= t('ভারতের নির্বাচন কমিশন (ECINET / BLO App) — বুথ লেভেল অফিসার পোর্টাল © ২০২৬', 'Election Commission of India (ECINET / BLO App) — Booth Level Officer Portal © 2026') %>
   </footer>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('bloMenuToggle');
+      var sidebar = document.getElementById('bloSidebar');
+      var backdrop = document.getElementById('bloDrawerBackdrop');
+      function setDrawer(open) {
+        if (!sidebar || !backdrop || !toggleBtn) return;
+        sidebar.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          setDrawer(!sidebar.classList.contains('open'));
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function () { setDrawer(false); });
+      }
+
+      // Reusable GPS Capture helper for Field Verification, H2H, and Booth Facilities
+      window.bloCaptureGps = function (targetInputId, latId, lngId) {
+        var fallbackLat = (22.582 + Math.random() * 0.025).toFixed(5);
+        var fallbackLng = (88.352 + Math.random() * 0.025).toFixed(5);
+        function applyCoords(lat, lng) {
+          if (targetInputId) {
+            var el = document.getElementById(targetInputId);
+            if (el) el.value = lat + ', ' + lng;
+          }
+          if (latId) {
+            var latEl = document.getElementById(latId);
+            if (latEl) latEl.value = lat;
+          }
+          if (lngId) {
+            var lngEl = document.getElementById(lngId);
+            if (lngEl) lngEl.value = lng;
+          }
+        }
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              applyCoords(pos.coords.latitude.toFixed(5), pos.coords.longitude.toFixed(5));
+            },
+            function () {
+              applyCoords(fallbackLat, fallbackLng);
+            },
+            { timeout: 2500 }
+          );
+        } else {
+          applyCoords(fallbackLat, fallbackLng);
+        }
+      };
+
+      // Live 18+ DOB check on Form 6 / 6A
+      var dobInput = document.getElementById('bloFormDob');
+      var dobHint = document.getElementById('bloDobAgeHint');
+      if (dobInput && dobHint) {
+        dobInput.addEventListener('change', function () {
+          if (!dobInput.value) { dobHint.textContent = ''; return; }
+          var birth = new Date(dobInput.value);
+          var now = new Date();
+          var age = now.getFullYear() - birth.getFullYear();
+          var m = now.getMonth() - birth.getMonth();
+          if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+          if (age < 18) {
+            dobHint.style.color = '#b91c1c';
+            dobHint.textContent = '<%= t("বয়স ", "Age: ") %>' + age + '<%= t(" বছর — ১৮ বছরের কম হলে Form 6 অনুমোদিত নয়।", " yrs — Must be 18+ years under ECI rules.") %>';
+          } else {
+            dobHint.style.color = '#047857';
+            dobHint.textContent = '<%= t("বয়স ", "Age: ") %>' + age + '<%= t(" বছর — ভোটার নিবন্ধনের জন্য যোগ্য।", " yrs — Eligible for electoral roll.") %>';
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

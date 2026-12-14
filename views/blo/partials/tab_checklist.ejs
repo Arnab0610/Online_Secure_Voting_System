@@ -1,0 +1,223 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('ধাপ ১ ফিল্ড ভেরিফিকেশন চেকলিস্ট', 'Stage 1 Field Verification Checklist') %></div>
+    <h1><%= t('আবেদন যাচাইকরণ (Form 6, 6A, 6B, 7 ও 8)', 'Field Verification Queue (Form 6, 6A, 6B, 7 & 8)') %></h1>
+    <p><%= t('আবেদনকারীর নথি পরিদর্শন করুন, ফিল্ড চেকলিস্ট ও GPS যুক্ত করে অনুমোদন দিন এবং ERO-এর কাছে পাঠান।', 'Inspect uploaded KYC proofs, complete the 3-point BLO field checklist with GPS coordinates, and forward to ERO.') %></p>
+  </div>
+  <div class="segmented-bar" role="navigation" aria-label="<%= t('ফর্ম ফিল্টার', 'Filter by form type') %>">
+    <a href="/blo/dashboard?tab=checklist&formFilter=ALL" class="seg-btn <%= formFilter === 'ALL' ? 'active' : '' %>"><%= t('সব ফর্ম', 'All Forms') %></a>
+    <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6" class="seg-btn <%= formFilter === 'FORM_6' ? 'active' : '' %>">Form 6 (<%= stats.form6Pending %>)</a>
+    <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6A" class="seg-btn <%= formFilter === 'FORM_6A' ? 'active' : '' %>">Form 6A (<%= stats.form6APending %>)</a>
+    <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6B" class="seg-btn <%= formFilter === 'FORM_6B' ? 'active' : '' %>">Form 6B (<%= stats.form6BPending %>)</a>
+    <a href="/blo/dashboard?tab=checklist&formFilter=FORM_7" class="seg-btn <%= formFilter === 'FORM_7' ? 'active' : '' %>">Form 7 (<%= stats.form7Pending %>)</a>
+    <a href="/blo/dashboard?tab=checklist&formFilter=FORM_8" class="seg-btn <%= formFilter === 'FORM_8' ? 'active' : '' %>">Form 8 (<%= stats.form8Pending %>)</a>
+  </div>
+</section>
+
+<% if (formFilter === 'ALL' || formFilter === 'FORM_6') { %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= t('Form 6 — নতুন ভোটার নিবন্ধন আবেদন', 'Form 6 — New Voter Registration Applications') %></h2>
+      <div class="panel-sub"><%= t('বাকি:', 'Pending:') %> <strong class="mono"><%= stats.pendingBlo %></strong> &middot; <%= t('ERO-তে প্রেরিত:', 'Forwarded to ERO:') %> <strong class="mono"><%= stats.forwardedToEro %></strong> &middot; <%= t('তালিকাভুক্ত:', 'Enrolled:') %> <strong class="mono"><%= stats.enrolledCount %></strong></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('রেফারেন্স নম্বর', 'Ref No') %></th>
+          <th><%= t('আবেদনকারী ও ঠিকানা', 'Applicant & Address') %></th>
+          <th><%= t('কেন্দ্র ও পরিচয়পত্র', 'Constituency & ID') %></th>
+          <th><%= t('অবস্থা', 'Status') %></th>
+          <th><%= t('বিএলও অ্যাকশন', 'BLO Action') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (applications.length === 0) { %>
+          <tr><td colspan="5" class="empty-state"><%= t('কোনো Form 6 আবেদন পাওয়া যায়নি।', 'No Form 6 applications found.') %></td></tr>
+        <% } %>
+        <% applications.forEach(function(app) { %>
+          <tr>
+            <td>
+              <div class="primary-cell mono"><%= app.ref_no %></div>
+              <% if (app.epic_no) { %><div class="sub-cell">EPIC: <code><%= app.epic_no %></code></div><% } %>
+            </td>
+            <td>
+              <div class="primary-cell">
+                <%= app.firstname %> <%= app.lastname %>
+                <% if (app.firstname_bn) { %> (<%= app.firstname_bn %> <%= app.lastname_bn %>)<% } %>
+              </div>
+              <div class="sub-cell"><%= app.relative_type %>: <%= app.relative_name %> &middot; <%= t('বাড়ি:', 'House:') %> <%= app.house_no %>, <%= app.street %></div>
+              <% if (app.blo_remarks) { %>
+                <div class="sub-cell" style="color:#0f2c59;"><%= t('BLO মন্তব্য:', 'BLO Note:') %> <%= app.blo_remarks %><% if (app.blo_gps) { %> &middot; GPS: <span class="mono"><%= app.blo_gps %></span><% } %></div>
+              <% } %>
+            </td>
+            <td>
+              <div><%= app.constituency %></div>
+              <div class="sub-cell mono"><%= app.mobile %> &middot; <%= app.nid_number %></div>
+            </td>
+            <td>
+              <% if (app.status === 'PENDING_BLO') { %>
+                <span class="status-text st-pending"><%= t('BLO যাচাই বাকি', 'PENDING BLO') %></span>
+              <% } else if (app.status === 'BLO_APPROVED') { %>
+                <span class="status-text st-blo"><%= t('BLO অনুমোদিত', 'BLO APPROVED') %></span>
+              <% } else if (app.status === 'ERO_APPROVED') { %>
+                <span class="status-text st-ok"><%= t('ERO তালিকাভুক্ত', 'ERO APPROVED') %></span>
+              <% } else { %>
+                <span class="status-text st-rej"><%= app.status.replace('_', ' ') %></span>
+              <% } %>
+            </td>
+            <td>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn <%= app.status === 'PENDING_BLO' ? 'btn-navy' : 'btn-outline' %>" onclick="document.getElementById('blo-verify-dlg-<%= app.id %>').showModal()">
+                  <%= app.status === 'PENDING_BLO' ? t('যাচাই ও নথি দেখুন', 'Verify & Inspect Docs') : t('নথি দেখুন', 'Inspect Docs') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<% applications.forEach(function(app) { %>
+  <dialog id="blo-verify-dlg-<%= app.id %>" class="blo-dialog">
+    <div class="dlg-head">
+      <h3><%= t('ফিল্ড ভেরিফিকেশন ওয়ার্কস্পেস', 'Field Verification Workspace') %> &mdash; <span class="mono"><%= app.ref_no %></span></h3>
+      <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-split">
+        <!-- Left: Applicant Details & Uploaded KYC Documents -->
+        <div>
+          <div class="kv-list">
+            <div><span class="kv-label"><%= t('আবেদনকারীর নাম', 'Applicant Name') %></span><span class="kv-val"><%= app.firstname %> <%= app.lastname %></span></div>
+            <div><span class="kv-label"><%= t('মোবাইল ও লিঙ্গ', 'Mobile & Gender') %></span><span class="kv-val mono"><%= app.mobile %> &middot; <%= app.gender %></span></div>
+            <div><span class="kv-label"><%= t('অভিভাবক', 'Relative') %></span><span class="kv-val"><%= app.relative_type %>: <%= app.relative_name %></span></div>
+            <div><span class="kv-label"><%= t('বিধানসভা কেন্দ্র', 'Constituency') %></span><span class="kv-val"><%= app.constituency %></span></div>
+            <div style="grid-column:1 / -1;"><span class="kv-label"><%= t('বর্তমান ঠিকানা', 'Ordinary Residence') %></span><span class="kv-val"><%= app.house_no %>, <%= app.street %>, <%= app.city %>, PO: <%= app.post_office %>, PIN: <span class="mono"><%= app.pincode %></span></span></div>
+          </div>
+          <% const dobSrc = assetUrl(app.dob_doc_file, '/images/doc-birth.svg'); const addrSrc = assetUrl(app.address_doc_file, '/images/doc-address.svg'); %>
+          <div style="font-size:12.5px;font-weight:700;color:#0f2c59;"><%= t('জন্ম তারিখের প্রমাণপত্র', 'Date of Birth Proof') %><%= app.dob_doc_type ? ' (' + app.dob_doc_type + ')' : '' %></div>
+          <% if (dobSrc.toLowerCase().endsWith('.pdf')) { %>
+            <p><a href="<%= dobSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><%= t('PDF খুলুন', 'Open Uploaded PDF') %></a></p>
+          <% } else { %>
+            <img src="<%= dobSrc %>" alt="DOB Proof" class="doc-preview-img" referrerpolicy="no-referrer">
+          <% } %>
+          <div style="font-size:12.5px;font-weight:700;color:#0f2c59;"><%= t('ঠিকানার প্রমাণপত্র', 'Address Proof') %><%= app.address_doc_type ? ' (' + app.address_doc_type + ')' : '' %></div>
+          <% if (addrSrc.toLowerCase().endsWith('.pdf')) { %>
+            <p><a href="<%= addrSrc %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><%= t('PDF খুলুন', 'Open Uploaded PDF') %></a></p>
+          <% } else { %>
+            <img src="<%= addrSrc %>" alt="Address Proof" class="doc-preview-img" referrerpolicy="no-referrer">
+          <% } %>
+        </div>
+
+        <!-- Right: BLO Verification Checklist & Decision -->
+        <div>
+          <h4 style="margin:0 0 10px;font-size:14.5px;color:#0f2c59;"><%= t('বিএলও ফিল্ড ভেরিফিকেশন চেকলিস্ট', 'BLO Field Verification Checklist') %></h4>
+          <% if (app.status === 'PENDING_BLO') { %>
+            <form method="POST" action="/blo/kyc-action" style="display:flex;flex-direction:column;gap:10px;">
+              <input type="hidden" name="id" value="<%= app.id %>">
+              <input type="hidden" name="return_tab" value="checklist">
+              <label class="check-item"><input type="checkbox" name="chk_address" checked> <span><%= t('আবেদনকারীকে প্রদত্ত ঠিকানায় পাওয়া গেছে', 'Applicant found at residential address') %></span></label>
+              <label class="check-item"><input type="checkbox" name="chk_age" checked> <span><%= t('বয়স (১৮+) ও জন্ম প্রমাণপত্র সঠিক', 'Age (18+) & DOB proof verified') %></span></label>
+              <label class="check-item"><input type="checkbox" name="chk_docs" checked> <span><%= t('ঠিকানা ও পরিচয়ের নথি যাচাই সম্পন্ন', 'Address & identity documents verified') %></span></label>
+
+              <div class="form-field">
+                <label for="gps-app-<%= app.id %>"><%= t('ফিল্ড GPS লোকেশন', 'Field GPS Coordinates') %></label>
+                <div style="display:flex;gap:8px;">
+                  <input id="gps-app-<%= app.id %>" type="text" name="blo_gps" class="input mono" value="<%= app.blo_gps || '' %>" placeholder="22.6018, 88.3736">
+                  <button type="button" class="btn btn-outline" onclick="bloCaptureGps('gps-app-<%= app.id %>')"><%= t('GPS নিন', 'Capture GPS') %></button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="rem-app-<%= app.id %>"><%= t('বিএলও মন্তব্য (Remarks)', 'BLO Field Remarks') %></label>
+                <textarea id="rem-app-<%= app.id %>" name="blo_remarks" class="input" placeholder="<%= t('ফিল্ড ভিজিটের সংক্ষিপ্ত মন্তব্য লিখুন...', 'Enter field visit remarks...') %>"><%= app.blo_remarks || '' %></textarea>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+                <button type="submit" name="action" value="approve" class="btn btn-green" style="flex:1;"><%= t('অনুমোদন ও ERO-তে পাঠান', 'Approve & Forward to ERO') %></button>
+                <button type="submit" name="action" value="reject" class="btn btn-red"><%= t('বাতিল করুন', 'Reject') %></button>
+              </div>
+            </form>
+          <% } else { %>
+            <div class="card" style="background:#f8fafc;">
+              <div class="kpi-label"><%= t('বর্তমান অবস্থা', 'Current Status') %></div>
+              <div class="primary-cell" style="margin-bottom:8px;"><%= app.status.replace('_', ' ') %></div>
+              <% if (app.blo_gps) { %><div class="sub-cell mono">GPS: <%= app.blo_gps %></div><% } %>
+              <% if (app.blo_remarks) { %><div class="sub-cell" style="margin-top:6px;"><%= app.blo_remarks %></div><% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </dialog>
+<% }); %>
+<% } %>
+
+<% if (formFilter !== 'FORM_6') { %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= t('Form 6A, 6B, 7 ও 8 — নাগরিক সার্ভিস অনুরোধ যাচাই', 'Form 6A, 6B, 7 & 8 — Service Request Verification') %></h2>
+      <div class="panel-sub"><%= t('ভোটার পোর্টাল অথবা বিএলও অ্যাপ থেকে জমা হওয়া অনুরোধসমূহ', 'Submitted via Voter Services Portal or BLO App') %></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('রেফারেন্স ও ফর্ম', 'Ref & Form') %></th>
+          <th><%= t('ভোটার ও EPIC', 'Elector & EPIC') %></th>
+          <th><%= t('বিবরণ', 'Summary') %></th>
+          <th><%= t('অবস্থা', 'Status') %></th>
+          <th><%= t('বিএলও অ্যাকশন', 'BLO Action') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (formServiceRequests.length === 0) { %>
+          <tr><td colspan="5" class="empty-state"><%= t('এই ক্যাটাগরিতে কোনো আবেদন নেই।', 'No applications in this form category.') %></td></tr>
+        <% } %>
+        <% formServiceRequests.forEach(function(sr) { %>
+          <tr>
+            <td>
+              <div class="primary-cell mono"><%= sr.ref_no %></div>
+              <div class="sub-cell"><%= sr.request_type.replace(/_/g, ' ') %></div>
+            </td>
+            <td>
+              <div class="primary-cell"><%= sr.voter ? (sr.voter.firstname + ' ' + sr.voter.lastname) : sr.voters_id %></div>
+              <div class="sub-cell mono"><%= sr.voters_id %></div>
+            </td>
+            <td>
+              <div><%= sr.summary %></div>
+              <% if (sr.blo_remarks) { %><div class="sub-cell" style="color:#0f2c59;"><%= t('BLO মন্তব্য:', 'BLO Note:') %> <%= sr.blo_remarks %></div><% } %>
+            </td>
+            <td>
+              <% if (sr.status === 'SUBMITTED' || sr.status === 'IN_REVIEW') { %>
+                <span class="status-text st-pending"><%= sr.status.replace('_', ' ') %></span>
+              <% } else { %>
+                <span class="status-text st-ok"><%= sr.status %></span>
+              <% } %>
+            </td>
+            <td>
+              <% if (sr.status === 'SUBMITTED' || sr.status === 'IN_REVIEW') { %>
+                <form method="POST" action="/blo/service-action" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0;">
+                  <input type="hidden" name="id" value="<%= sr.id %>">
+                  <input type="hidden" name="return_tab" value="checklist">
+                  <input type="text" name="blo_remarks" class="input" style="min-height:34px;width:150px;padding:5px 8px;font-size:12px;" placeholder="<%= t('মন্তব্য...', 'Field note...') %>">
+                  <button type="submit" name="status" value="VERIFIED" class="btn btn-green"><%= t('যাচাই সম্পন্ন', 'Verify') %></button>
+                </form>
+              <% } else { %>
+                <span class="sub-cell"><%= t('সম্পন্ন', 'Completed') %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>

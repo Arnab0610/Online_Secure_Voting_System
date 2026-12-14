@@ -1,0 +1,96 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('পোলিং স্টেশন পরিকাঠামো · AMF ও EMF চেকলিস্ট', 'Polling Station Infrastructure · AMF & EMF Checklist') %></div>
+    <h1><%= t('পোলিং স্টেশন সুবিধা (AMF & EMF)', 'Polling Station Facilities (AMF & EMF)') %></h1>
+    <p><%= t('প্রতিটি ভোটকেন্দ্রের ন্যূনতম আবশ্যিক সুবিধা (র‍্যাম্প, জল, শৌচাগার, বিদ্যুৎ), GPS অবস্থান এবং নিকটবর্তী থানা/হাসপাতালের দূরত্ব আপডেট করুন।', 'Inspect and update Assured & Extended Minimum Facilities, GPS coordinates, and nearest Police Station / Hospital distances.') %></p>
+  </div>
+  <div class="segmented-bar" role="navigation" aria-label="<%= t('বুথ নির্বাচন', 'Select polling booth') %>">
+    <% facilities.forEach(function(f) { %>
+      <a href="/blo/dashboard?tab=facilities&boothId=<%= f.id %>" class="seg-btn <%= activeFacility && activeFacility.id === f.id ? 'active' : '' %>">
+        <%= f.part_no %>
+      </a>
+    <% }); %>
+  </div>
+</section>
+
+<% if (activeFacility) { %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= activeFacility.part_no %> &mdash; <%= activeFacility.polling_station %></h2>
+      <div class="panel-sub"><%= activeFacility.constituency %> &middot; <%= t('সর্বশেষ আপডেট:', 'Last updated:') %> <span class="mono"><%= activeFacility.updated_at ? activeFacility.updated_at.slice(0, 16).replace('T', ' ') : '-' %></span> (<%= activeFacility.updated_by %>)</div>
+    </div>
+    <% const amfReady = activeFacility.ramp && activeFacility.drinking_water && activeFacility.separate_toilets && activeFacility.electricity && activeFacility.furniture; %>
+    <span class="status-text <%= amfReady ? 'st-ok' : 'st-pending' %>">
+      <%= amfReady ? t('সব AMF প্রস্তুত', 'ALL AMF READY') : t('AMF ঘাটতি রয়েছে', 'AMF ACTION NEEDED') %>
+    </span>
+  </div>
+
+  <div class="panel-body">
+    <form method="POST" action="/blo/facilities" style="display:flex;flex-direction:column;gap:18px;">
+      <input type="hidden" name="facility_id" value="<%= activeFacility.id %>">
+
+      <div>
+        <h3 style="margin:0 0 10px;font-size:14.5px;color:#0f2c59;"><%= t('১. নিশ্চিত ন্যূনতম সুবিধা (AMF — Assured Minimum Facilities)', '1. Assured Minimum Facilities (AMF)') %></h3>
+        <div class="field-grid-3">
+          <label class="check-item"><input type="checkbox" name="ramp" <%= activeFacility.ramp ? 'checked' : '' %>> <span><%= t('দিব্যাঙ্গদের জন্য র‍্যাম্প (Ramp)', 'PwD Access Ramp') %></span></label>
+          <label class="check-item"><input type="checkbox" name="drinking_water" <%= activeFacility.drinking_water ? 'checked' : '' %>> <span><%= t('পানীয় জলের ব্যবস্থা (Drinking Water)', 'Drinking Water') %></span></label>
+          <label class="check-item"><input type="checkbox" name="separate_toilets" <%= activeFacility.separate_toilets ? 'checked' : '' %>> <span><%= t('পৃথক শৌচাগার (Separate Toilets)', 'Separate M/F Toilets') %></span></label>
+          <label class="check-item"><input type="checkbox" name="electricity" <%= activeFacility.electricity ? 'checked' : '' %>> <span><%= t('বিদ্যুৎ ও আলো (Electricity)', 'Electricity & Lighting') %></span></label>
+          <label class="check-item"><input type="checkbox" name="furniture" <%= activeFacility.furniture ? 'checked' : '' %>> <span><%= t('আসবাবপত্র ও ছাউনি (Furniture / Shed)', 'Furniture & Waiting Shed') %></span></label>
+          <label class="check-item"><input type="checkbox" name="signage" <%= activeFacility.signage ? 'checked' : '' %>> <span><%= t('দিকনির্দেশক বোর্ড ও হেল্পডেস্ক', 'Signage & Voter Helpdesk') %></span></label>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 10px;font-size:14.5px;color:#0f2c59;"><%= t('২. বর্ধিত সুবিধা ও যোগাযোগ (EMF & Connectivity)', '2. Extended Minimum Facilities (EMF) & Connectivity') %></h3>
+        <div class="field-grid">
+          <label class="check-item"><input type="checkbox" name="wheelchair" <%= activeFacility.wheelchair ? 'checked' : '' %>> <span><%= t('হুইলচেয়ার সুবিধা (Wheelchair)', 'Wheelchair Available') %></span></label>
+          <label class="check-item"><input type="checkbox" name="mobile_network" <%= activeFacility.mobile_network ? 'checked' : '' %>> <span><%= t('মোবাইল নেটওয়ার্ক / ৪জি কভারেজ', 'Mobile Network / 4G Coverage') %></span></label>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:14.5px;color:#0f2c59;"><%= t('৩. বুথের GPS অবস্থান ও জরুরি পরিষেবার দূরত্ব', '3. Polling Station GPS & Emergency Proximity') %></h3>
+          <button type="button" class="btn btn-outline" onclick="bloCaptureGps(null, 'fac-lat', 'fac-lng')"><%= t('বর্তমান GPS নিন', 'Capture Booth GPS') %></button>
+        </div>
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="fac-lat"><%= t('অক্ষাংশ (Latitude)', 'Latitude') %></label>
+            <input id="fac-lat" type="text" name="latitude" class="input mono" value="<%= activeFacility.latitude %>" required>
+          </div>
+          <div class="form-field">
+            <label for="fac-lng"><%= t('দ্রাঘিমাংশ (Longitude)', 'Longitude') %></label>
+            <input id="fac-lng" type="text" name="longitude" class="input mono" value="<%= activeFacility.longitude %>" required>
+          </div>
+          <div class="form-field">
+            <label for="fac-ps"><%= t('নিকটবর্তী থানা (Police Station)', 'Nearest Police Station') %></label>
+            <input id="fac-ps" type="text" name="police_station_name" class="input" value="<%= activeFacility.police_station_name %>">
+          </div>
+          <div class="form-field">
+            <label for="fac-ps-km"><%= t('থানার দূরত্ব (কিমি)', 'Police Station Distance (km)') %></label>
+            <input id="fac-ps-km" type="text" name="police_distance_km" class="input mono" value="<%= activeFacility.police_distance_km %>">
+          </div>
+          <div class="form-field">
+            <label for="fac-hosp"><%= t('নিকটবর্তী হাসপাতাল / PHC', 'Nearest Hospital / PHC') %></label>
+            <input id="fac-hosp" type="text" name="hospital_name" class="input" value="<%= activeFacility.hospital_name %>">
+          </div>
+          <div class="form-field">
+            <label for="fac-hosp-km"><%= t('হাসপাতালের দূরত্ব (কিমি)', 'Hospital Distance (km)') %></label>
+            <input id="fac-hosp-km" type="text" name="hospital_distance_km" class="input mono" value="<%= activeFacility.hospital_distance_km %>">
+          </div>
+          <div class="form-field full">
+            <label for="fac-rem"><%= t('বিএলও পরিদর্শন মন্তব্য', 'Inspection Remarks') %></label>
+            <textarea id="fac-rem" name="remarks" class="input"><%= activeFacility.remarks %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <button type="submit" class="btn btn-navy"><%= t('AMF / EMF চেকলিস্ট সংরক্ষণ করুন', 'Save AMF / EMF Checklist') %></button>
+      </div>
+    </form>
+  </div>
+</section>
+<% } %>

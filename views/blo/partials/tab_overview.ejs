@@ -1,0 +1,176 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('ইসিআই বিএলও ড্যাশবোর্ড · ' + electionTitle, 'ECI BLO Dashboard · ' + electionTitle) %></div>
+    <h1><%= t('বুথ লেভেল অফিসার (BLO) ওভারভিউ', 'Booth Level Officer (BLO) Overview') %></h1>
+    <p><%= t('ভোটার তালিকা, Form 6/6A/6B/7/8 ফিল্ড ভেরিফিকেশন, H2H সার্ভে এবং পোলিং বুথ সুবিধার রিয়েল-টাইম সারসংক্ষেপ।', 'Real-time summary of Electoral Roll, Form 6/6A/6B/7/8 field verification, H2H survey, and polling booth facilities.') %></p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/blo/dashboard?tab=forms&formType=FORM_6" class="btn btn-navy">+ <%= t('নতুন Form 6 জমা দিন', 'File New Form 6') %></a>
+    <a href="/blo/dashboard?tab=checklist" class="btn btn-outline"><%= t('ফিল্ড ভেরিফিকেশন খুলুন', 'Open Verification Checklist') %></a>
+  </div>
+</section>
+
+<!-- Row 1: Elector Statistics Cards -->
+<section class="kpi-grid-4" aria-label="<%= t('ভোটার পরিসংখ্যান', 'Elector Statistics') %>">
+  <div class="card">
+    <div class="kpi-label"><%= t('মোট ভোটার (Electors)', 'Total Electors') %></div>
+    <div class="kpi-value"><%= stats.totalElectors %></div>
+    <div class="kpi-meta"><%= t('সক্রিয়:', 'Active:') %> <span class="mono"><%= stats.activeElectors %></span> &middot; ASD: <span class="mono"><%= stats.asdElectors %></span></div>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('লিঙ্গ অনুপাত (পুরুষ / মহিলা / তৃতীয়)', 'Gender Breakdown (M / F / TG)') %></div>
+    <div class="kpi-value"><span class="mono"><%= stats.maleElectors %></span> / <span class="mono"><%= stats.femaleElectors %></span></div>
+    <div class="kpi-meta"><%= t('পুরুষ:', 'Male:') %> <%= stats.maleElectors %> &middot; <%= t('মহিলা:', 'Female:') %> <%= stats.femaleElectors %> &middot; <%= t('তৃতীয়:', 'TG:') %> <%= stats.thirdGenderElectors %></div>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('আধার লিঙ্ক (Form 6B)', 'Aadhaar Linked (Form 6B)') %></div>
+    <div class="kpi-value green"><%= stats.aadhaarLinkedPercent %>%</div>
+    <div class="kpi-meta"><span class="mono"><%= stats.aadhaarLinkedCount %></span> / <span class="mono"><%= stats.totalElectors %></span> <%= t('ভোটারের আধার যুক্ত', 'electors seeded') %></div>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('প্রবীণ (৮৫+) ও দিব্যাঙ্গ (PwD)', 'Senior Citizens (85+) & PwD') %></div>
+    <div class="kpi-value amber"><%= stats.seniorCitizensCount + stats.pwdCount %></div>
+    <div class="kpi-meta"><%= t('৮৫+ প্রবীণ:', '85+ Seniors:') %> <span class="mono"><%= stats.seniorCitizensCount %></span> &middot; PwD: <span class="mono"><%= stats.pwdCount %></span></div>
+  </div>
+</section>
+
+<!-- Row 2: Form Verification Status (5 Official ECI Forms) -->
+<section class="form-grid-5" aria-label="<%= t('ফর্ম ভেরিফিকেশন স্ট্যাটাস', 'Form Verification Status') %>">
+  <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6" class="form-box">
+    <div class="form-box-code">Form 6</div>
+    <div class="form-box-desc"><%= t('নতুন ভোটার নিবন্ধন', 'New Registration') %></div>
+    <div><span class="form-box-count"><%= stats.form6Pending %></span><span class="form-box-sub"><%= t('বাকি', 'Pending') %></span></div>
+  </a>
+  <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6A" class="form-box">
+    <div class="form-box-code">Form 6A</div>
+    <div class="form-box-desc"><%= t('প্রবাসী (NRI) ভোটার', 'Overseas Voter') %></div>
+    <div><span class="form-box-count"><%= stats.form6APending %></span><span class="form-box-sub"><%= t('বাকি', 'Pending') %></span></div>
+  </a>
+  <a href="/blo/dashboard?tab=checklist&formFilter=FORM_6B" class="form-box">
+    <div class="form-box-code">Form 6B</div>
+    <div class="form-box-desc"><%= t('আধার সংযুক্তিকরণ', 'Aadhaar Linking') %></div>
+    <div><span class="form-box-count"><%= stats.form6BPending %></span><span class="form-box-sub"><%= t('বাকি', 'Pending') %></span></div>
+  </a>
+  <a href="/blo/dashboard?tab=checklist&formFilter=FORM_7" class="form-box">
+    <div class="form-box-code">Form 7</div>
+    <div class="form-box-desc"><%= t('নাম বাদ / আপত্তি', 'Deletion / Objection') %></div>
+    <div><span class="form-box-count"><%= stats.form7Pending %></span><span class="form-box-sub"><%= t('বাকি', 'Pending') %></span></div>
+  </a>
+  <a href="/blo/dashboard?tab=checklist&formFilter=FORM_8" class="form-box">
+    <div class="form-box-code">Form 8</div>
+    <div class="form-box-desc"><%= t('সংশোধন / স্থানান্তর', 'Correction / Shifting') %></div>
+    <div><span class="form-box-count"><%= stats.form8Pending %></span><span class="form-box-sub"><%= t('বাকি', 'Pending') %></span></div>
+  </a>
+</section>
+
+<!-- Row 3: Quick Action Modules (Official ECI BLO App Tiles) -->
+<section class="quick-grid-3" aria-label="<%= t('দ্রুত অ্যাকশন মডিউল', 'Quick Action Modules') %>">
+  <a href="/blo/dashboard?tab=checklist" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <div>
+      <h3><%= t('ফিল্ড ভেরিফিকেশন চেকলিস্ট', 'Checklist & Verification') %></h3>
+      <p><%= t('ERO/AERO প্রদত্ত Form 6, 6A, 6B, 7 ও 8 আবেদন নথিসহ যাচাই করুন।', 'Verify pending ERO/AERO Form 6, 6A, 6B, 7 & 8 field assignments with GPS & docs.') %></p>
+    </div>
+  </a>
+  <a href="/blo/dashboard?tab=forms" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+    </div>
+    <div>
+      <h3><%= t('ডিজিটাল ফর্ম জমা দিন', 'Submit New Forms') %></h3>
+      <p><%= t('নাগরিকের হয়ে নতুন ভোটার আইডি, আধার লিঙ্ক, সংশোধন বা নাম বাদ দেওয়ার আবেদন করুন।', 'File Form 6, 6A, 6B, 7 or 8 directly on behalf of booth citizens.') %></p>
+    </div>
+  </a>
+  <a href="/blo/dashboard?tab=h2h" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div>
+      <h3><%= t('বাড়ি-বাড়ি (H2H) সার্ভে ও পরিবার ট্যাগিং', 'H2H Survey & Family Tagging') %></h3>
+      <p><%= t('বাড়ি নম্বর অনুযায়ী পরিবারের সদস্য যাচাই করুন (' + stats.h2hProgressPercent + '% সম্পন্ন)।', 'Verify households grouped by House No. (' + stats.h2hProgressPercent + '% complete).') %></p>
+    </div>
+  </a>
+  <a href="/blo/dashboard?tab=facilities" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </div>
+    <div>
+      <h3><%= t('পোলিং স্টেশন সুবিধা (AMF & EMF)', 'Polling Station Facilities') %></h3>
+      <p><%= t('র‍্যাম্প, পানীয় জল, শৌচাগার, বিদ্যুৎ এবং বুথের GPS লোকেশন আপডেট করুন।', 'Update polling booth GPS coordinates, ramp, water, toilets & hospital distance.') %></p>
+    </div>
+  </a>
+  <a href="/blo/dashboard?tab=requests" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </div>
+    <div>
+      <h3><%= t('Book a Call ও নাগরিক অভিযোগ', 'Book a Call & Grievances') %></h3>
+      <p><%= t('ভোটারদের কলব্যাক অনুরোধ ও NGRS অভিযোগ নিষ্পত্তি করুন (' + (stats.callbacksPending + stats.grievancesPending) + ' বাকি)।', 'Respond to voter callback bookings and NGRS grievances (' + (stats.callbacksPending + stats.grievancesPending) + ' open).') %></p>
+    </div>
+  </a>
+  <a href="/blo/dashboard?tab=roll" class="action-card">
+    <div class="action-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <h3><%= t('ভোটার তালিকা ও ASD মার্কিং', 'Electoral Roll & ASD Marking') %></h3>
+      <p><%= t('EPIC/বাড়ি নম্বর দিয়ে ভোটার খুঁজুন, আধার যুক্ত করুন ও অনুপস্থিত/মৃত/স্থানান্তরিত চিহ্নিত করুন।', 'Search electors, seed Aadhaar (Form 6B), or flag Absent/Shifted/Dead electors.') %></p>
+    </div>
+  </a>
+</section>
+
+<!-- Row 4: Recent Pending Tasks Table -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= t('সাম্প্রতিক অপেক্ষমাণ ও যাচাইকৃত কাজ', 'Recent Pending & Verified Tasks') %></h2>
+      <div class="panel-sub"><%= t('Form 6, Form 6A/6B/7/8 এবং নাগরিক কলব্যাক অনুরোধের সমন্বিত তালিকা', 'Unified queue across Form 6, Form 6A/6B/7/8, and citizen callbacks') %></div>
+    </div>
+    <a href="/blo/dashboard?tab=checklist" class="btn btn-outline"><%= t('সব কাজ দেখুন', 'View Full Queue') %></a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('রেফারেন্স আইডি', 'Reference ID') %></th>
+          <th><%= t('আবেদনকারী / ভোটার', 'Applicant / Elector') %></th>
+          <th><%= t('ফর্মের ধরন', 'Form Type') %></th>
+          <th><%= t('তারিখ', 'Submission Date') %></th>
+          <th><%= t('অবস্থা', 'Status') %></th>
+          <th><%= t('অ্যাকশন', 'Action') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% unifiedTasks.slice(0, 8).forEach(function(task) { %>
+          <tr>
+            <td class="mono primary-cell"><%= task.ref_no %></td>
+            <td>
+              <div class="primary-cell"><%= task.applicant_name %></div>
+              <div class="sub-cell mono"><%= task.epic_or_mobile %> &middot; <%= task.constituency %></div>
+            </td>
+            <td><%= task.form_label %></td>
+            <td class="mono"><%= task.created_at ? task.created_at.slice(0, 10) : '-' %></td>
+            <td>
+              <% if (task.status === 'PENDING_BLO' || task.status === 'SUBMITTED' || task.status === 'IN_REVIEW') { %>
+                <span class="status-text st-pending"><%= task.status.replace('_', ' ') %></span>
+              <% } else if (task.status === 'BLO_APPROVED') { %>
+                <span class="status-text st-blo">BLO APPROVED</span>
+              <% } else if (task.status === 'ERO_APPROVED' || task.status === 'VERIFIED' || task.status === 'COMPLETED') { %>
+                <span class="status-text st-ok"><%= task.status.replace('_', ' ') %></span>
+              <% } else { %>
+                <span class="status-text st-rej"><%= task.status.replace('_', ' ') %></span>
+              <% } %>
+            </td>
+            <td>
+              <a href="/blo/dashboard?tab=<%= task.target_tab %>" class="btn <%= (task.status === 'PENDING_BLO' || task.status === 'SUBMITTED' || task.status === 'IN_REVIEW') ? 'btn-navy' : 'btn-outline' %>">
+                <%= (task.status === 'PENDING_BLO' || task.status === 'SUBMITTED' || task.status === 'IN_REVIEW') ? t('এখনই যাচাই করুন', 'Verify Now') : t('বিস্তারিত', 'View') %>
+              </a>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>

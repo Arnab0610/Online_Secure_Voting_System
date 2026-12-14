@@ -1,15 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { createDefaultBloFacilities, normalizeHouseKey } from './bloLogic';
 import { createSeededStore } from './store';
 import type {
   AdminUser,
   AuditLog,
+  BloBoothFacility,
+  BloHouseholdSurvey,
   Candidate,
   Election,
   EncryptedBallot,
   NotificationLog,
   Position,
+  RollStatus,
   VoteRecord,
   Voter,
   VoterApplication,
@@ -106,6 +110,8 @@ CREATE TABLE IF NOT EXISTS voters (
   address_doc_type TEXT,
   address_doc_ref TEXT,
   address_doc_file TEXT,
+  roll_status TEXT,
+  is_pwd INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT
 );
 
@@ -148,6 +154,9 @@ CREATE TABLE IF NOT EXISTS voter_applications (
   address_doc_file TEXT NOT NULL,
   declaration_place TEXT,
   declaration_date TEXT,
+  blo_remarks TEXT,
+  blo_gps TEXT,
+  blo_checklist_verified INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL,
   is_verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
@@ -161,7 +170,44 @@ CREATE TABLE IF NOT EXISTS voter_service_requests (
   request_type TEXT NOT NULL,
   summary TEXT NOT NULL,
   status TEXT NOT NULL,
+  blo_remarks TEXT,
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS blo_households (
+  house_key TEXT PRIMARY KEY,
+  house_no TEXT NOT NULL,
+  street TEXT NOT NULL,
+  constituency TEXT NOT NULL,
+  verified INTEGER NOT NULL DEFAULT 0,
+  verified_by TEXT,
+  verified_at TEXT,
+  gps TEXT,
+  remarks TEXT
+);
+
+CREATE TABLE IF NOT EXISTS blo_facilities (
+  id INTEGER PRIMARY KEY,
+  part_no TEXT NOT NULL,
+  constituency TEXT NOT NULL,
+  polling_station TEXT NOT NULL,
+  ramp INTEGER NOT NULL DEFAULT 0,
+  drinking_water INTEGER NOT NULL DEFAULT 0,
+  separate_toilets INTEGER NOT NULL DEFAULT 0,
+  electricity INTEGER NOT NULL DEFAULT 0,
+  furniture INTEGER NOT NULL DEFAULT 0,
+  signage INTEGER NOT NULL DEFAULT 0,
+  wheelchair INTEGER NOT NULL DEFAULT 0,
+  mobile_network INTEGER NOT NULL DEFAULT 0,
+  latitude TEXT NOT NULL,
+  longitude TEXT NOT NULL,
+  police_station_name TEXT NOT NULL,
+  police_distance_km TEXT NOT NULL,
+  hospital_name TEXT NOT NULL,
+  hospital_distance_km TEXT NOT NULL,
+  remarks TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  updated_by TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS votes (
@@ -242,6 +288,14 @@ function reqNum(val: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function ensureColumn(sqlite: DatabaseSync, table: string, column: string, definition: string): void {
+  const cols = sqlite.prepare(`PRAGMA table_info(${table})`).all() as SqlRow[];
+  const exists = cols.some((c) => c.name === column);
+  if (!exists) {
+    sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 export function openDatabase(dbPath: string): DatabaseSync {
   const dir = path.dirname(dbPath);
   if (dir && dir !== '.' && dbPath !== ':memory:') {
@@ -252,6 +306,12 @@ export function openDatabase(dbPath: string): DatabaseSync {
     sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
   }
   sqlite.exec(SCHEMA_SQL);
+  ensureColumn(sqlite, 'voters', 'roll_status', 'TEXT');
+  ensureColumn(sqlite, 'voters', 'is_pwd', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(sqlite, 'voter_applications', 'blo_remarks', 'TEXT');
+  ensureColumn(sqlite, 'voter_applications', 'blo_gps', 'TEXT');
+  ensureColumn(sqlite, 'voter_applications', 'blo_checklist_verified', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(sqlite, 'voter_service_requests', 'blo_remarks', 'TEXT');
   return sqlite;
 }
 
@@ -268,6 +328,8 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
       'voters',
       'voter_applications',
       'voter_service_requests',
+      'blo_households',
+      'blo_facilities',
       'votes',
       'encrypted_ballots',
       'voter_election_history',
@@ -282,6 +344,7 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
     const insertMeta = sqlite.prepare('INSERT INTO meta_config (key, value) VALUES (?, ?)');
     insertMeta.run('electionTitle', store.electionTitle);
     insertMeta.run('seeded', '1');
+    insertMeta.run('blo_modules_seeded_v2', '1');
 
     const insertSeq = sqlite.prepare('INSERT INTO sequences (name, next_val) VALUES (?, ?)');
     for (const [name, nextVal] of Object.entries(store.nextId)) {
@@ -352,9 +415,9 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
         aadhaar_last4, biometric_lock_enabled, is_verified, has_voted, gender, relative_type,
         relative_name, state, district, house_no, street, city, post_office, tehsil, pincode,
         dob_doc_type, dob_doc_ref, dob_doc_file, address_doc_type, address_doc_ref,
-        address_doc_file, updated_at
+        address_doc_file, roll_status, is_pwd, updated_at
       ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       )`
     );
     for (const v of store.voters) {
@@ -395,6 +458,8 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
         v.address_doc_type ?? null,
         v.address_doc_ref ?? null,
         v.address_doc_file ?? null,
+        v.roll_status ?? 'ACTIVE',
+        v.is_pwd ? 1 : 0,
         v.updated_at ?? null
       );
     }
@@ -406,9 +471,10 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
         relative_name, disability_category, family_epic, constituency, state, district,
         house_no, street, city, post_office, tehsil, pincode, resident_since, photo,
         dob_doc_type, dob_doc_ref, dob_doc_file, address_doc_type, address_doc_ref,
-        address_doc_file, declaration_place, declaration_date, status, is_verified, created_at
+        address_doc_file, declaration_place, declaration_date, blo_remarks, blo_gps,
+        blo_checklist_verified, status, is_verified, created_at
       ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       )`
     );
     for (const app of store.voterApplications) {
@@ -451,6 +517,9 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
         app.address_doc_file,
         app.declaration_place ?? null,
         app.declaration_date ?? null,
+        app.blo_remarks ?? null,
+        app.blo_gps ?? null,
+        app.blo_checklist_verified ? 1 : 0,
         app.status,
         app.is_verified ? 1 : 0,
         app.created_at
@@ -458,8 +527,8 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
     }
 
     const insertReq = sqlite.prepare(
-      `INSERT INTO voter_service_requests (id, ref_no, voter_id, voters_id, request_type, summary, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO voter_service_requests (id, ref_no, voter_id, voters_id, request_type, summary, status, blo_remarks, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const sr of store.voterServiceRequests) {
       insertReq.run(
@@ -470,7 +539,60 @@ export function persistStoreToDatabase(sqlite: DatabaseSync, store: VotingStore)
         sr.request_type,
         sr.summary,
         sr.status,
+        sr.blo_remarks ?? null,
         sr.created_at
+      );
+    }
+
+    const insertHousehold = sqlite.prepare(
+      `INSERT INTO blo_households (house_key, house_no, street, constituency, verified, verified_by, verified_at, gps, remarks)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const hh of store.bloHouseholds || []) {
+      insertHousehold.run(
+        hh.house_key,
+        hh.house_no,
+        hh.street,
+        hh.constituency,
+        hh.verified ? 1 : 0,
+        hh.verified_by ?? null,
+        hh.verified_at ?? null,
+        hh.gps ?? null,
+        hh.remarks ?? null
+      );
+    }
+
+    const insertFacility = sqlite.prepare(
+      `INSERT INTO blo_facilities (
+        id, part_no, constituency, polling_station, ramp, drinking_water, separate_toilets,
+        electricity, furniture, signage, wheelchair, mobile_network, latitude, longitude,
+        police_station_name, police_distance_km, hospital_name, hospital_distance_km,
+        remarks, updated_at, updated_by
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const fac of store.bloFacilities || []) {
+      insertFacility.run(
+        fac.id,
+        fac.part_no,
+        fac.constituency,
+        fac.polling_station,
+        fac.ramp ? 1 : 0,
+        fac.drinking_water ? 1 : 0,
+        fac.separate_toilets ? 1 : 0,
+        fac.electricity ? 1 : 0,
+        fac.furniture ? 1 : 0,
+        fac.signage ? 1 : 0,
+        fac.wheelchair ? 1 : 0,
+        fac.mobile_network ? 1 : 0,
+        fac.latitude,
+        fac.longitude,
+        fac.police_station_name,
+        fac.police_distance_km,
+        fac.hospital_name,
+        fac.hospital_distance_km,
+        fac.remarks,
+        fac.updated_at,
+        fac.updated_by
       );
     }
 
@@ -688,6 +810,8 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
       address_doc_type: optStr(r.address_doc_type),
       address_doc_ref: optStr(r.address_doc_ref),
       address_doc_file: optStr(r.address_doc_file),
+      roll_status: (optStr(r.roll_status) as RollStatus | undefined) ?? 'ACTIVE',
+      is_pwd: reqNum(r.is_pwd, 0) === 1,
       updated_at: optStr(r.updated_at),
     })
   );
@@ -734,6 +858,9 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
       address_doc_file: reqStr(r.address_doc_file, 'doc-address.svg'),
       declaration_place: optStr(r.declaration_place),
       declaration_date: optStr(r.declaration_date),
+      blo_remarks: optStr(r.blo_remarks),
+      blo_gps: optStr(r.blo_gps),
+      blo_checklist_verified: reqNum(r.blo_checklist_verified, 0) === 1,
       status: reqStr(r.status, 'PENDING_BLO') as VoterApplication['status'],
       is_verified: reqNum(r.is_verified, 0) === 1,
       created_at: reqStr(r.created_at),
@@ -751,9 +878,158 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
       request_type: reqStr(r.request_type, 'FORM_8_PROFILE') as VoterServiceRequest['request_type'],
       summary: reqStr(r.summary),
       status: reqStr(r.status, 'COMPLETED') as VoterServiceRequest['status'],
+      blo_remarks: optStr(r.blo_remarks),
       created_at: reqStr(r.created_at),
     })
   );
+
+  const bloHouseholds = (
+    sqlite.prepare('SELECT * FROM blo_households ORDER BY house_key ASC').all() as SqlRow[]
+  ).map(
+    (r): BloHouseholdSurvey => ({
+      house_key: reqStr(r.house_key),
+      house_no: reqStr(r.house_no),
+      street: reqStr(r.street),
+      constituency: reqStr(r.constituency),
+      verified: reqNum(r.verified, 0) === 1,
+      verified_by: optStr(r.verified_by),
+      verified_at: optStr(r.verified_at),
+      gps: optStr(r.gps),
+      remarks: optStr(r.remarks),
+    })
+  );
+
+  let bloFacilities = (
+    sqlite.prepare('SELECT * FROM blo_facilities ORDER BY id ASC').all() as SqlRow[]
+  ).map(
+    (r): BloBoothFacility => ({
+      id: reqNum(r.id),
+      part_no: reqStr(r.part_no),
+      constituency: reqStr(r.constituency),
+      polling_station: reqStr(r.polling_station),
+      ramp: reqNum(r.ramp, 0) === 1,
+      drinking_water: reqNum(r.drinking_water, 0) === 1,
+      separate_toilets: reqNum(r.separate_toilets, 0) === 1,
+      electricity: reqNum(r.electricity, 0) === 1,
+      furniture: reqNum(r.furniture, 0) === 1,
+      signage: reqNum(r.signage, 0) === 1,
+      wheelchair: reqNum(r.wheelchair, 0) === 1,
+      mobile_network: reqNum(r.mobile_network, 0) === 1,
+      latitude: reqStr(r.latitude),
+      longitude: reqStr(r.longitude),
+      police_station_name: reqStr(r.police_station_name),
+      police_distance_km: reqStr(r.police_distance_km),
+      hospital_name: reqStr(r.hospital_name),
+      hospital_distance_km: reqStr(r.hospital_distance_km),
+      remarks: reqStr(r.remarks),
+      updated_at: reqStr(r.updated_at),
+      updated_by: reqStr(r.updated_by),
+    })
+  );
+  if (bloFacilities.length === 0) {
+    bloFacilities = createDefaultBloFacilities();
+  }
+
+  const bloSeedRow = sqlite
+    .prepare('SELECT value FROM meta_config WHERE key = ?')
+    .get('blo_modules_seeded_v2') as SqlRow | undefined;
+
+  let needsPersist = false;
+  if (!bloSeedRow) {
+    needsPersist = true;
+    const nowMs = Date.now();
+    const v4 = voters.find((v) => v.voters_id === 'WB/16/166/112045');
+    if (v4 && !v4.dob) {
+      v4.dob = '1988-09-14';
+      v4.part_no = v4.part_no || 'Part-118';
+      v4.polling_station = v4.polling_station || 'Shyambazar AV School, Room No. 2';
+    }
+    const v5 = voters.find((v) => v.voters_id === 'WB/16/166/774312');
+    if (v5 && !v5.dob) {
+      v5.dob = '1938-02-19';
+      v5.is_pwd = true;
+      v5.part_no = v5.part_no || 'Part-118';
+      v5.polling_station = v5.polling_station || 'Shyambazar AV School, Room No. 2';
+    }
+    const v6 = voters.find((v) => v.voters_id === 'WB/17/171/640219');
+    if (v6 && !v6.dob) {
+      v6.dob = '1991-07-04';
+      v6.part_no = v6.part_no || 'Part-072';
+      v6.polling_station = v6.polling_station || 'Shibpur Dinobundhoo Institution, Room 1';
+    }
+
+    if (voterServiceRequests.length <= 1) {
+      const existingRefs = new Set(voterServiceRequests.map((r) => r.ref_no));
+      let nextReqId = Math.max(nextId.voterServiceRequests ?? 2, ...voterServiceRequests.map((r) => r.id + 1), 2);
+      const extras: Omit<VoterServiceRequest, 'id'>[] = [
+        {
+          ref_no: 'ECI-F8-2026-5591',
+          voter_id: 2,
+          voters_id: 'WB/16/166/559102',
+          request_type: 'FORM_8_PROFILE',
+          summary: 'Address correction & mobile update request (88/2 College Street, Kolkata)',
+          status: 'SUBMITTED',
+          created_at: new Date(nowMs - 18 * 60 * 60 * 1000).toISOString(),
+        },
+        {
+          ref_no: 'ECI-F7-2026-6402',
+          voter_id: 6,
+          voters_id: 'WB/17/171/640219',
+          request_type: 'FORM_7_DELETION',
+          summary: 'Objection / Shifting inquiry — Elector temporarily relocated from Kadamtala Lane',
+          status: 'SUBMITTED',
+          created_at: new Date(nowMs - 14 * 60 * 60 * 1000).toISOString(),
+        },
+        {
+          ref_no: 'ECI-6A-2026-3018',
+          voter_id: 3,
+          voters_id: 'WB/17/171/301844',
+          request_type: 'FORM_6A_NRI',
+          summary: 'Overseas (NRI) Elector verification — Indian Passport Z5829104 (Howrah Central)',
+          status: 'SUBMITTED',
+          created_at: new Date(nowMs - 10 * 60 * 60 * 1000).toISOString(),
+        },
+        {
+          ref_no: 'ECI-BLO-2026-7743',
+          voter_id: 5,
+          voters_id: 'WB/16/166/774312',
+          request_type: 'BLO_CALL_REQUEST',
+          summary: 'BLO Call Requested (EPIC: WB/16/166/774312, Phone: 9830776655, Slot: 10:00 AM - 01:00 PM) — Home voting (85+ Senior Citizen / PwD Form 12D) inquiry',
+          status: 'SUBMITTED',
+          created_at: new Date(nowMs - 6 * 60 * 60 * 1000).toISOString(),
+        },
+        {
+          ref_no: 'ECI-NGRS-2026-1120',
+          voter_id: 4,
+          voters_id: 'WB/16/166/112045',
+          request_type: 'NGRS_COMPLAINT',
+          summary: 'e-EPIC PVC card delivery delay & Aadhaar seeding assistance needed',
+          status: 'IN_REVIEW',
+          created_at: new Date(nowMs - 4 * 60 * 60 * 1000).toISOString(),
+        },
+      ];
+      for (const item of extras) {
+        if (!existingRefs.has(item.ref_no)) {
+          voterServiceRequests.unshift({ id: nextReqId++, ...item });
+        }
+      }
+      nextId.voterServiceRequests = nextReqId;
+    }
+
+    if (bloHouseholds.length === 0) {
+      bloHouseholds.push({
+        house_key: normalizeHouseKey('Kolkata North (AC-166)', '14B', 'Bidhan Sarani'),
+        house_no: '14B',
+        street: 'Bidhan Sarani',
+        constituency: 'Kolkata North (AC-166)',
+        verified: true,
+        verified_by: 'blo_ramesh',
+        verified_at: new Date(nowMs - 20 * 60 * 60 * 1000).toISOString(),
+        gps: '22.6019, 88.3735',
+        remarks: 'Household verified during door-to-door H2H visit.',
+      });
+    }
+  }
 
   const votes = (sqlite.prepare('SELECT * FROM votes ORDER BY id ASC').all() as SqlRow[]).map(
     (r): VoteRecord => ({
@@ -839,7 +1115,7 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
     })
   );
 
-  return {
+  const loadedStore: VotingStore = {
     electionTitle: reqStr(titleRow?.value, '2026 Election'),
     admins,
     positions,
@@ -848,6 +1124,8 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
     voters,
     voterApplications,
     voterServiceRequests,
+    bloHouseholds,
+    bloFacilities,
     votes,
     encryptedBallots,
     voterElectionHistory,
@@ -856,6 +1134,10 @@ export function loadStoreFromDatabase(sqlite: DatabaseSync): VotingStore {
     notificationLogs,
     nextId,
   };
+  if (needsPersist) {
+    persistStoreToDatabase(sqlite, loadedStore);
+  }
+  return loadedStore;
 }
 
 export function getDatabasePath(): string {

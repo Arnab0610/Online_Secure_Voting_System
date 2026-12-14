@@ -1,0 +1,66 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('বিএলও রিপোর্ট, ASD তালিকা ও অডিট লগ', 'BLO Reports, ASD List & Activity Log') %></div>
+    <h1><%= t('ASD তালিকা ও রিপোর্ট ডাউনলোড', 'ASD List & Reports Download') %></h1>
+    <p><%= t('ভোটার তালিকা, Form 6, H2H সার্ভে ও ASD (অনুপস্থিত/স্থানান্তরিত/মৃত) রিপোর্ট CSV আকারে ডাউনলোড করুন।', 'Download sanitized official CSV reports for Electoral Roll, Form 6 Applications, H2H Survey, and ASD (Absent/Shifted/Dead) roll entries.') %></p>
+  </div>
+</section>
+
+<section class="kpi-grid-4">
+  <div class="card">
+    <div class="kpi-label"><%= t('সম্পূর্ণ ভোটার তালিকা (CSV)', 'Full Electoral Roll (CSV)') %></div>
+    <div class="kpi-value"><%= stats.totalElectors %></div>
+    <div class="kpi-meta" style="margin-bottom:10px;"><%= t('EPIC, আধার, রোল স্ট্যাটাসসহ', 'Includes EPIC, Aadhaar & roll status') %></div>
+    <a href="/blo/export/electoral-roll" class="btn btn-navy"><%= t('ডাউনলোড CSV', 'Download CSV') %></a>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('Form 6 আবেদন রিপোর্ট', 'Form 6 Applications Report') %></div>
+    <div class="kpi-value"><%= stats.totalForm6 %></div>
+    <div class="kpi-meta" style="margin-bottom:10px;"><%= t('BLO GPS ও মন্তব্যসহ', 'Includes BLO GPS & field remarks') %></div>
+    <a href="/blo/export/applications" class="btn btn-navy"><%= t('ডাউনলোড CSV', 'Download CSV') %></a>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('H2H সার্ভে রিপোর্ট', 'H2H Household Survey CSV') %></div>
+    <div class="kpi-value green"><%= stats.h2hProgressPercent %>%</div>
+    <div class="kpi-meta" style="margin-bottom:10px;"><span class="mono"><%= stats.verifiedHouseholds %>/<%= stats.totalHouseholds %></span> <%= t('বাড়ি যাচাইকৃত', 'houses verified') %></div>
+    <a href="/blo/export/h2h-survey" class="btn btn-navy"><%= t('ডাউনলোড CSV', 'Download CSV') %></a>
+  </div>
+  <div class="card">
+    <div class="kpi-label"><%= t('ASD তালিকা (অনুপস্থিত/মৃত)', 'ASD List (Absent/Shifted/Dead)') %></div>
+    <div class="kpi-value amber"><%= stats.asdElectors %></div>
+    <div class="kpi-meta" style="margin-bottom:10px;"><%= t('Form 7 যাচাইকৃত তালিকা', 'Flagged for ERO Form 7 review') %></div>
+    <a href="/blo/export/asd-list" class="btn btn-outline"><%= t('ASD CSV ডাউনলোড', 'Download ASD CSV') %></a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= t('সাম্প্রতিক বিএলও অ্যাক্টিভিটি অডিট লগ', 'Recent BLO Field Activity Audit Log') %></h2>
+      <div class="panel-sub"><%= t('SQLite ডাটাবেসে সংরক্ষিত সকল BLO কার্যক্রম', 'All BLO actions recorded in the server SQLite audit ledger') %></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('সময়', 'Timestamp') %></th>
+          <th><%= t('কার্যক্রম', 'Action') %></th>
+          <th><%= t('IP ঠিকানা', 'IP Address') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (bloAuditLogs.length === 0) { %>
+          <tr><td colspan="3" class="empty-state"><%= t('এখনো কোনো BLO অডিট লগ নেই।', 'No BLO audit logs recorded yet.') %></td></tr>
+        <% } %>
+        <% bloAuditLogs.forEach(function(log) { %>
+          <tr>
+            <td class="mono" style="white-space:nowrap;"><%= log.log_time ? log.log_time.slice(0, 19).replace('T', ' ') : '-' %></td>
+            <td><%= log.action %></td>
+            <td class="mono"><%= log.ip_address %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>

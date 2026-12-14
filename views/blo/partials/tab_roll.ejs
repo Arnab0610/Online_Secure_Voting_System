@@ -1,0 +1,151 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('বিএলও রেজিস্টার · বুথ ভোটার তালিকা', 'BLO Register · Booth Electoral Roll') %></div>
+    <h1><%= t('ভোটার তালিকা (Electoral Roll)', 'Electoral Roll (Voter List)') %></h1>
+    <p><%= t('নাম, EPIC নম্বর বা বাড়ি নম্বর দিয়ে খুঁজুন; আধার লিঙ্ক (Form 6B) করুন অথবা অনুপস্থিত/স্থানান্তরিত/মৃত (ASD / Form 7) চিহ্নিত করুন।', 'Search by Name, EPIC, or House No.; link Aadhaar (Form 6B) or flag Absent / Shifted / Expired (ASD / Form 7) status.') %></p>
+  </div>
+  <a href="/blo/export/electoral-roll" class="btn btn-outline"><%= t('CSV ডাউনলোড করুন', 'Download Roll CSV') %></a>
+</section>
+
+<section class="panel">
+  <form method="GET" action="/blo/dashboard" class="filter-bar">
+    <input type="hidden" name="tab" value="roll">
+    <input type="search" name="q" value="<%= rollFilters.q %>" class="input" style="flex:1;min-width:200px;" placeholder="<%= t('নাম, EPIC, মোবাইল বা বাড়ি নম্বর লিখুন...', 'Search Name, EPIC, Mobile, or House No...') %>" aria-label="<%= t('ভোটার খুঁজুন', 'Search electors') %>">
+    <select name="gender" class="input" style="width:auto;min-width:130px;" aria-label="<%= t('লিঙ্গ ফিল্টার', 'Filter by gender') %>">
+      <option value="all" <%= rollFilters.gender === 'all' ? 'selected' : '' %>><%= t('সব লিঙ্গ', 'All Genders') %></option>
+      <option value="Male" <%= rollFilters.gender === 'Male' ? 'selected' : '' %>><%= t('পুরুষ', 'Male') %></option>
+      <option value="Female" <%= rollFilters.gender === 'Female' ? 'selected' : '' %>><%= t('মহিলা', 'Female') %></option>
+      <option value="Other" <%= rollFilters.gender === 'Other' ? 'selected' : '' %>><%= t('তৃতীয় লিঙ্গ', 'Third Gender') %></option>
+    </select>
+    <select name="aadhaar" class="input" style="width:auto;min-width:145px;" aria-label="<%= t('আধার ফিল্টার', 'Filter by Aadhaar') %>">
+      <option value="all" <%= rollFilters.aadhaar === 'all' ? 'selected' : '' %>><%= t('আধার: সব', 'Aadhaar: All') %></option>
+      <option value="linked" <%= rollFilters.aadhaar === 'linked' ? 'selected' : '' %>><%= t('আধার যুক্ত', 'Aadhaar Linked') %></option>
+      <option value="unlinked" <%= rollFilters.aadhaar === 'unlinked' ? 'selected' : '' %>><%= t('আধার বাকি', 'Not Linked') %></option>
+    </select>
+    <select name="rollStatus" class="input" style="width:auto;min-width:145px;" aria-label="<%= t('রোল স্ট্যাটাস', 'Filter by roll status') %>">
+      <option value="ALL" <%= rollFilters.rollStatus === 'ALL' ? 'selected' : '' %>><%= t('স্ট্যাটাস: সব', 'Status: All') %></option>
+      <option value="ACTIVE" <%= rollFilters.rollStatus === 'ACTIVE' ? 'selected' : '' %>><%= t('সক্রিয় (Active)', 'Active') %></option>
+      <option value="ASD" <%= rollFilters.rollStatus === 'ASD' ? 'selected' : '' %>><%= t('ASD (অনুপস্থিত/মৃত/স্থানান্তরিত)', 'ASD (Absent/Shifted/Dead)') %></option>
+    </select>
+    <button type="submit" class="btn btn-navy"><%= t('ফিল্টার করুন', 'Filter') %></button>
+    <a href="/blo/dashboard?tab=roll" class="btn btn-outline"><%= t('রিসেট', 'Reset') %></a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('EPIC নম্বর', 'EPIC Number') %></th>
+          <th><%= t('ভোটারের নাম ও অভিভাবক', 'Elector & Relative') %></th>
+          <th><%= t('লিঙ্গ ও বয়স', 'Gender & Age') %></th>
+          <th><%= t('বাড়ি নং ও বুথ', 'House & Polling Station') %></th>
+          <th><%= t('আধার (6B)', 'Aadhaar (6B)') %></th>
+          <th><%= t('রোল স্ট্যাটাস', 'Roll Status') %></th>
+          <th><%= t('অ্যাকশন', 'Action') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (filteredVoters.length === 0) { %>
+          <tr><td colspan="7" class="empty-state"><%= t('খোঁজার শর্ত অনুযায়ী কোনো ভোটার পাওয়া যায়নি।', 'No electors match the current search or filter criteria.') %></td></tr>
+        <% } %>
+        <% filteredVoters.forEach(function(v) { const age = calculateAge(v.dob); const rs = v.roll_status || 'ACTIVE'; %>
+          <tr>
+            <td class="mono primary-cell"><%= v.voters_id %></td>
+            <td>
+              <div class="primary-cell"><%= v.firstname %> <%= v.lastname %><% if (v.is_pwd) { %> <span style="color:#b45309;font-size:11.5px;">(PwD)</span><% } %></div>
+              <div class="sub-cell"><%= v.relative_type || 'Relative' %>: <%= v.relative_name || '-' %> &middot; <span class="mono"><%= v.phone %></span></div>
+            </td>
+            <td>
+              <div><%= v.gender || '-' %></div>
+              <div class="sub-cell mono"><%= age !== null ? (age + ' yrs') : '-' %></div>
+            </td>
+            <td>
+              <div><%= t('বাড়ি:', 'House') %> <strong><%= v.house_no || '-' %></strong>, <%= v.street || '' %></div>
+              <div class="sub-cell"><%= v.constituency %><% if (v.part_no) { %> &middot; <%= v.part_no %><% } %></div>
+            </td>
+            <td>
+              <% if (v.aadhaar_last4) { %>
+                <span class="status-text st-ok mono">XXXX-<%= v.aadhaar_last4 %></span>
+              <% } else { %>
+                <span class="status-text st-pending"><%= t('যুক্ত নয়', 'Not Linked') %></span>
+              <% } %>
+            </td>
+            <td>
+              <% if (rs === 'ACTIVE') { %>
+                <span class="status-text st-ok">ACTIVE</span>
+              <% } else { %>
+                <span class="status-text st-rej"><%= rs %></span>
+              <% } %>
+            </td>
+            <td>
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('blo-voter-dlg-<%= v.id %>').showModal()">
+                <%= t('বিস্তারিত / এডিট', 'Profile / Actions') %>
+              </button>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<% filteredVoters.forEach(function(v) { const rs = v.roll_status || 'ACTIVE'; %>
+  <dialog id="blo-voter-dlg-<%= v.id %>" class="blo-dialog">
+    <div class="dlg-head">
+      <h3><%= v.firstname %> <%= v.lastname %> &mdash; <span class="mono"><%= v.voters_id %></span></h3>
+      <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()"><%= t('বন্ধ করুন', 'Close') %></button>
+    </div>
+    <div class="dlg-body">
+      <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
+        <img src="<%= assetUrl(v.photo, '/images/avatar-default.svg') %>" alt="<%= v.firstname %>" style="width:60px;height:60px;border-radius:10px;border:1px solid #e2e8f0;object-fit:cover;" referrerpolicy="no-referrer">
+        <div>
+          <div class="primary-cell" style="font-size:16px;"><%= v.firstname %> <%= v.lastname %></div>
+          <div class="sub-cell"><%= v.constituency %> &middot; <%= v.part_no || 'Part-118' %> &middot; <%= v.polling_station || '' %></div>
+          <div class="sub-cell"><%= t('ঠিকানা:', 'Address:') %> <%= v.house_no || '' %>, <%= v.street || '' %>, <%= v.city || '' %> <%= v.pincode || '' %></div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Form 6B: Link Aadhaar -->
+        <div class="card">
+          <h4 style="margin:0 0 8px;font-size:14px;color:#0f2c59;"><%= t('Form 6B — আধার সংযুক্তিকরণ', 'Form 6B — Link Aadhaar') %></h4>
+          <p class="sub-cell" style="margin:0 0 10px;"><%= v.aadhaar_last4 ? t('বর্তমান আধার: ', 'Current Aadhaar: ') + maskAadhaar(v.aadhaar_number || v.aadhaar_last4) : t('এই ভোটারের আধার এখনো যুক্ত হয়নি।', 'Aadhaar not yet linked for this elector.') %></p>
+          <form method="POST" action="/blo/link-aadhaar" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="voter_id" value="<%= v.id %>">
+            <div class="form-field">
+              <label for="aadhaar-<%= v.id %>"><%= t('১২-অঙ্কের আধার নম্বর', '12-Digit Aadhaar Number') %></label>
+              <input id="aadhaar-<%= v.id %>" type="text" name="aadhaar_number" class="input mono" required pattern="[0-9\-\s]{12,16}" placeholder="4512 8890 1234">
+            </div>
+            <button type="submit" class="btn btn-green"><%= t('আধার যুক্ত করুন (Form 6B)', 'Link Aadhaar (Form 6B)') %></button>
+          </form>
+        </div>
+
+        <!-- Form 7 / ASD Roll Marking -->
+        <div class="card">
+          <h4 style="margin:0 0 8px;font-size:14px;color:#0f2c59;"><%= t('Form 7 / ASD ও PwD ট্যাগিং', 'Form 7 / ASD & PwD Tagging') %></h4>
+          <form method="POST" action="/blo/mark-asd" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="voter_id" value="<%= v.id %>">
+            <div class="form-field">
+              <label for="asd-<%= v.id %>"><%= t('রোল স্ট্যাটাস (ASD)', 'Electoral Roll Status') %></label>
+              <select id="asd-<%= v.id %>" name="roll_status" class="input">
+                <option value="ACTIVE" <%= rs === 'ACTIVE' ? 'selected' : '' %>>ACTIVE — <%= t('সক্রিয় ভোটার', 'Active Elector') %></option>
+                <option value="ABSENT" <%= rs === 'ABSENT' ? 'selected' : '' %>>ABSENT — <%= t('অনুপস্থিত (A)', 'Absent (A)') %></option>
+                <option value="SHIFTED" <%= rs === 'SHIFTED' ? 'selected' : '' %>>SHIFTED — <%= t('স্থানান্তরিত (S)', 'Shifted (S)') %></option>
+                <option value="EXPIRED" <%= rs === 'EXPIRED' ? 'selected' : '' %>>EXPIRED — <%= t('মৃত (D)', 'Expired / Dead (D)') %></option>
+              </select>
+            </div>
+            <label class="check-item" style="padding:8px 10px;">
+              <input type="checkbox" name="is_pwd" <%= v.is_pwd ? 'checked' : '' %>>
+              <span><%= t('দিব্যাঙ্গ ভোটার (PwD Flag)', 'Mark as PwD Elector') %></span>
+            </label>
+            <div class="form-field">
+              <label for="asd-rem-<%= v.id %>"><%= t('ফিল্ড মন্তব্য', 'Field Remark') %></label>
+              <input id="asd-rem-<%= v.id %>" type="text" name="remark" class="input" placeholder="<%= t('সার্ভে মন্তব্য লিখুন...', 'Optional survey remark...') %>">
+            </div>
+            <button type="submit" class="btn btn-saffron"><%= t('স্ট্যাটাস আপডেট করুন', 'Save Roll Status') %></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+<% }); %>

@@ -1,5 +1,8 @@
 {
   "name": "ECI Digital EVM & Voting System",
   "description": "Online Voting System with constituency-locked Digital EVM ballot, AES-256-CBC encrypted ballot vault, SHA-256 blockchain ledger, BLO/ERO KYC approval workflow, and Admin Control Portal.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -1,0 +1,97 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('বাড়ি-বাড়ি (H2H) ভেরিফিকেশন ও পরিবার ট্যাগিং', 'House-to-House (H2H) Verification & Family Tagging') %></div>
+    <h1><%= t('বাড়ি-বাড়ি (H2H) সার্ভে', 'House-to-House (H2H) Survey') %></h1>
+    <p><%= t('বাড়ি নম্বর অনুযায়ী একই পরিবারের সকল ভোটারকে যাচাই করুন এবং নতুন ১৮+ সদস্য যোগ করুন।', 'Verify all family members grouped under one House No., capture GPS visit proof, or enroll new 18+ household members.') %></p>
+  </div>
+  <a href="/blo/export/h2h-survey" class="btn btn-outline"><%= t('H2H রিপোর্ট CSV', 'Export H2H CSV') %></a>
+</section>
+
+<section class="card" style="margin-bottom:20px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <div>
+      <div class="kpi-label" style="margin-bottom:2px;"><%= t('H2H সার্ভে অগ্রগতি', 'H2H Survey Completion Progress') %></div>
+      <div class="primary-cell mono"><%= stats.verifiedHouseholds %> / <%= stats.totalHouseholds %> <%= t('বাড়ি যাচাই সম্পন্ন', 'households verified') %> (<%= stats.h2hProgressPercent %>%)</div>
+    </div>
+    <div class="sub-cell"><%= t('মোট তালিকাভুক্ত সদস্য:', 'Total mapped electors:') %> <strong class="mono"><%= stats.totalElectors %></strong></div>
+  </div>
+  <div class="progress-track" role="progressbar" aria-valuenow="<%= stats.h2hProgressPercent %>" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill" style="width:<%= stats.h2hProgressPercent %>%;"></div>
+  </div>
+</section>
+
+<section class="two-col-grid">
+  <% households.forEach(function(hh, idx) { %>
+    <article class="panel" style="margin-bottom:0;">
+      <div class="panel-head">
+        <div>
+          <h2 style="font-size:15.5px;"><%= t('বাড়ি নং:', 'House No:') %> <span class="mono"><%= hh.house_no %></span> &mdash; <%= hh.street %></h2>
+          <div class="panel-sub"><%= hh.constituency %> &middot; <%= hh.city %><% if (hh.pincode) { %> (<span class="mono"><%= hh.pincode %></span>)<% } %></div>
+        </div>
+        <% if (hh.verified) { %>
+          <span class="status-text st-ok"><%= t('H2H যাচাইকৃত', 'H2H VERIFIED') %></span>
+        <% } else { %>
+          <span class="status-text st-pending"><%= t('সার্ভে বাকি', 'PENDING VISIT') %></span>
+        <% } %>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><%= t('সদস্যের নাম', 'Family Member') %></th>
+                <th><%= t('EPIC ও সম্পর্ক', 'EPIC & Relation') %></th>
+                <th><%= t('স্ট্যাটাস', 'Status') %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% hh.members.forEach(function(m) { %>
+                <tr>
+                  <td class="primary-cell"><%= m.firstname %> <%= m.lastname %> (<%= m.gender || '-' %>)</td>
+                  <td>
+                    <div class="mono" style="font-size:12px;"><%= m.voters_id %></div>
+                    <div class="sub-cell"><%= m.relative_type || '' %>: <%= m.relative_name || '-' %></div>
+                  </td>
+                  <td>
+                    <span class="status-text <%= (m.roll_status || 'ACTIVE') === 'ACTIVE' ? 'st-ok' : 'st-rej' %>"><%= m.roll_status || 'ACTIVE' %></span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if (hh.verified && (hh.gps || hh.remarks)) { %>
+          <div class="sub-cell" style="color:#0f2c59;">
+            <% if (hh.gps) { %>GPS: <span class="mono"><%= hh.gps %></span> &middot; <% } %>
+            <%= hh.remarks || '' %>
+          </div>
+        <% } %>
+
+        <form method="POST" action="/blo/h2h-verify" style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+          <input type="hidden" name="house_key" value="<%= hh.house_key %>">
+          <input type="hidden" name="house_no" value="<%= hh.house_no %>">
+          <input type="hidden" name="street" value="<%= hh.street %>">
+          <input type="hidden" name="constituency" value="<%= hh.constituency %>">
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="h2h-gps-<%= idx %>" type="text" name="gps" class="input mono" style="flex:1;min-width:140px;min-height:36px;" value="<%= hh.gps || '' %>" placeholder="GPS Lat, Lng">
+            <button type="button" class="btn btn-outline" onclick="bloCaptureGps('h2h-gps-<%= idx %>')"><%= t('GPS নিন', 'Capture GPS') %></button>
+          </div>
+          <input type="text" name="remarks" class="input" style="min-height:36px;" value="<%= hh.remarks || '' %>" placeholder="<%= t('পরিবার যাচাইয়ের মন্তব্য...', 'Household visit remarks...') %>">
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+            <a href="/blo/dashboard?tab=forms&formType=FORM_6&prefillHouse=<%= encodeURIComponent(hh.house_no) %>&prefillStreet=<%= encodeURIComponent(hh.street) %>&prefillAC=<%= encodeURIComponent(hh.constituency) %>" class="btn btn-outline">
+              + <%= t('নতুন সদস্য (Form 6)', 'Add Member (Form 6)') %>
+            </a>
+            <% if (hh.verified) { %>
+              <button type="submit" name="verified" value="0" class="btn btn-outline"><%= t('পুনরায় খুলুন', 'Re-open Survey') %></button>
+            <% } else { %>
+              <button type="submit" name="verified" value="1" class="btn btn-green"><%= t('বাড়ি যাচাই সম্পন্ন', 'Mark House Verified') %></button>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </article>
+  <% }); %>
+</section>

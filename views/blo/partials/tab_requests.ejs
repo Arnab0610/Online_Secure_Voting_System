@@ -1,0 +1,69 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('নাগরিক সহায়তা · Book a Call with BLO ও NGRS', 'Citizen Support · Book a Call with BLO & NGRS') %></div>
+    <h1><%= t('কলব্যাক ও নাগরিক অভিযোগ (Citizen Requests)', 'Book a Call & Citizen Requests') %></h1>
+    <p><%= t('ভোটার পোর্টাল থেকে পাঠানো "Book a Call with BLO" এবং NGRS অভিযোগসমূহ পর্যালোচনা করে নিষ্পত্তি করুন।', 'Review and resolve voter-submitted "Book a Call with BLO" bookings and NGRS grievances in real time.') %></p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= t('সক্রিয় কলব্যাক ও অভিযোগ তালিকা', 'Callback Bookings & Grievance Log') %></h2>
+      <div class="panel-sub"><%= t('কলব্যাক বাকি:', 'Open Callbacks:') %> <strong class="mono"><%= stats.callbacksPending %></strong> &middot; <%= t('অভিযোগ বাকি:', 'Open Grievances:') %> <strong class="mono"><%= stats.grievancesPending %></strong></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= t('রেফারেন্স ও ধরন', 'Ref & Type') %></th>
+          <th><%= t('ভোটার ও যোগাযোগ', 'Citizen & Contact') %></th>
+          <th><%= t('অনুরোধের বিবরণ', 'Query / Slot Details') %></th>
+          <th><%= t('অবস্থা', 'Status') %></th>
+          <th><%= t('বিএলও অ্যাকশন', 'BLO Action') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (citizenRequests.length === 0) { %>
+          <tr><td colspan="5" class="empty-state"><%= t('বর্তমানে কোনো কলব্যাক বা অভিযোগ নেই।', 'No citizen callback or grievance requests yet.') %></td></tr>
+        <% } %>
+        <% citizenRequests.forEach(function(cr) { %>
+          <tr>
+            <td>
+              <div class="primary-cell mono"><%= cr.ref_no %></div>
+              <div class="sub-cell"><%= cr.request_type === 'BLO_CALL_REQUEST' ? t('কলব্যাক অনুরোধ', 'Book a Call') : t('NGRS অভিযোগ', 'NGRS Grievance') %></div>
+            </td>
+            <td>
+              <div class="primary-cell"><%= cr.voter ? (cr.voter.firstname + ' ' + cr.voter.lastname) : cr.voters_id %></div>
+              <div class="sub-cell mono"><%= cr.voters_id %><% if (cr.voter && cr.voter.phone) { %> &middot; <%= cr.voter.phone %><% } %></div>
+            </td>
+            <td>
+              <div><%= cr.summary %></div>
+              <% if (cr.blo_remarks) { %><div class="sub-cell" style="color:#0f2c59;"><%= t('BLO নোট:', 'BLO Note:') %> <%= cr.blo_remarks %></div><% } %>
+            </td>
+            <td>
+              <% if (cr.status === 'COMPLETED' || cr.status === 'VERIFIED') { %>
+                <span class="status-text st-ok"><%= cr.status %></span>
+              <% } else { %>
+                <span class="status-text st-pending"><%= cr.status.replace('_', ' ') %></span>
+              <% } %>
+            </td>
+            <td>
+              <% if (cr.status !== 'COMPLETED') { %>
+                <form method="POST" action="/blo/service-action" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0;">
+                  <input type="hidden" name="id" value="<%= cr.id %>">
+                  <input type="hidden" name="return_tab" value="requests">
+                  <input type="text" name="blo_remarks" class="input" style="min-height:34px;width:155px;padding:5px 8px;font-size:12px;" placeholder="<%= t('কল / সমাধানের নোট...', 'Call / resolution note...') %>">
+                  <button type="submit" name="status" value="COMPLETED" class="btn btn-green"><%= t('সম্পন্ন করুন', 'Mark Completed') %></button>
+                </form>
+              <% } else { %>
+                <span class="sub-cell"><%= t('নিষ্পন্ন', 'Resolved') %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>

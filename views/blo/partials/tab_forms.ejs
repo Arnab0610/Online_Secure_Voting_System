@@ -1,0 +1,199 @@
+<section class="page-head">
+  <div>
+    <div class="page-kicker"><%= t('বিএলও ডিজিটাল ফর্ম জমা · Form 6 / 6A / 6B / 7 / 8', 'BLO Digital Forms · Form 6 / 6A / 6B / 7 / 8') %></div>
+    <h1><%= t('নাগরিকের হয়ে নতুন ফর্ম জমা দিন', 'Submit ECI Digital Forms') %></h1>
+    <p><%= t('ফিল্ড ভিজিট চলাকালীন সরাসরি নাগরিকের হয়ে Form 6, 6A, 6B, 7 অথবা 8 জমা করুন।', 'File official Form 6, 6A, 6B, 7, or 8 applications on behalf of citizens during field visits.') %></p>
+  </div>
+  <div class="segmented-bar" role="navigation" aria-label="<%= t('ফর্ম নির্বাচন', 'Select form type') %>">
+    <a href="/blo/dashboard?tab=forms&formType=FORM_6" class="seg-btn <%= selectedFormType === 'FORM_6' ? 'active' : '' %>">Form 6 (<%= t('নতুন ভোটার', 'New') %>)</a>
+    <a href="/blo/dashboard?tab=forms&formType=FORM_6A" class="seg-btn <%= selectedFormType === 'FORM_6A' ? 'active' : '' %>">Form 6A (NRI)</a>
+    <a href="/blo/dashboard?tab=forms&formType=FORM_6B" class="seg-btn <%= selectedFormType === 'FORM_6B' ? 'active' : '' %>">Form 6B (<%= t('আধার', 'Aadhaar') %>)</a>
+    <a href="/blo/dashboard?tab=forms&formType=FORM_7" class="seg-btn <%= selectedFormType === 'FORM_7' ? 'active' : '' %>">Form 7 (<%= t('বাদ', 'Delete') %>)</a>
+    <a href="/blo/dashboard?tab=forms&formType=FORM_8" class="seg-btn <%= selectedFormType === 'FORM_8' ? 'active' : '' %>">Form 8 (<%= t('সংশোধন', 'Edit') %>)</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <% if (selectedFormType === 'FORM_6') { %>
+        <h2><%= t('Form 6 — নতুন ভোটার নিবন্ধন (১৮+ বছর)', 'Form 6 — New Elector Registration (18+ Years)') %></h2>
+        <div class="panel-sub"><%= t('জন্ম তারিখ থেকে স্বয়ংক্রিয়ভাবে ১৮+ বয়স যাচাই করা হবে এবং ERO অনুমোদনের জন্য নথিভুক্ত হবে।', 'Automatic 18+ age verification from Date of Birth before queueing for BLO/ERO approval.') %></div>
+      <% } else if (selectedFormType === 'FORM_6A') { %>
+        <h2><%= t('Form 6A — প্রবাসী ভারতীয় (NRI) ভোটার নিবন্ধন', 'Form 6A — Overseas (NRI) Elector Registration') %></h2>
+        <div class="panel-sub"><%= t('বৈধ ভারতীয় পাসপোর্টধারী প্রবাসী নাগরিকদের ভোটার তালিকায় অন্তর্ভুক্তি।', 'Enrollment of Indian citizens residing abroad holding a valid Indian Passport.') %></div>
+      <% } else if (selectedFormType === 'FORM_6B') { %>
+        <h2><%= t('Form 6B — ভোটার আইডির সাথে আধার সংযুক্তিকরণ', 'Form 6B — Letter of Information of Aadhaar Number') %></h2>
+        <div class="panel-sub"><%= t('বিদ্যমান ভোটারের EPIC নম্বরের সাথে ১২-অঙ্কের আধার নম্বর সংযুক্ত করুন।', 'Link 12-digit Aadhaar number with an existing elector EPIC record.') %></div>
+      <% } else if (selectedFormType === 'FORM_7') { %>
+        <h2><%= t('Form 7 — ভোটার তালিকা থেকে নাম বাদ / আপত্তি', 'Form 7 — Objection / Deletion from Electoral Roll') %></h2>
+        <div class="panel-sub"><%= t('মৃত, স্থানান্তরিত বা দ্বৈত নিবন্ধিত ভোটারের নাম বাদ দেওয়ার আবেদন।', 'Request deletion of expired, permanently shifted, or duplicate roll entries.') %></div>
+      <% } else { %>
+        <h2><%= t('Form 8 — তথ্য সংশোধন, স্থানান্তর বা প্রতিস্থাপন EPIC', 'Form 8 — Correction of Entries, Shifting & Replacement EPIC') %></h2>
+        <div class="panel-sub"><%= t('নাম, ঠিকানা, জন্ম তারিখ, ছবি সংশোধন বা বুথ স্থানান্তরের আবেদন।', 'Update name, address, DOB, relative details, or request constituency shifting.') %></div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="panel-body">
+    <form method="POST" action="/blo/submit-form" style="display:flex;flex-direction:column;gap:16px;">
+      <input type="hidden" name="form_type" value="<%= selectedFormType %>">
+
+      <% if (selectedFormType === 'FORM_6') { %>
+        <div class="field-grid-3">
+          <div class="form-field">
+            <label for="f6-fname"><%= t('প্রথম নাম (ইংরেজি) *', 'First Name *') %></label>
+            <input id="f6-fname" type="text" name="firstname" class="input" required placeholder="e.g. Anirban">
+          </div>
+          <div class="form-field">
+            <label for="f6-lname"><%= t('পদবি (ইংরেজি) *', 'Last Name *') %></label>
+            <input id="f6-lname" type="text" name="lastname" class="input" required placeholder="e.g. Chatterjee">
+          </div>
+          <div class="form-field">
+            <label for="f6-gender"><%= t('লিঙ্গ *', 'Gender *') %></label>
+            <select id="f6-gender" name="gender" class="input" required>
+              <option value="Male"><%= t('পুরুষ (Male)', 'Male') %></option>
+              <option value="Female"><%= t('মহিলা (Female)', 'Female') %></option>
+              <option value="Other"><%= t('তৃতীয় লিঙ্গ (Third Gender)', 'Third Gender') %></option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f6-fname-bn"><%= t('প্রথম নাম (বাংলা — ঐচ্ছিক)', 'First Name (Bengali)') %></label>
+            <input id="f6-fname-bn" type="text" name="firstname_bn" class="input" placeholder="অনির্বাণ">
+          </div>
+          <div class="form-field">
+            <label for="f6-lname-bn"><%= t('পদবি (বাংলা — ঐচ্ছিক)', 'Last Name (Bengali)') %></label>
+            <input id="f6-lname-bn" type="text" name="lastname_bn" class="input" placeholder="চ্যাটার্জি">
+          </div>
+          <div class="form-field">
+            <label for="bloFormDob"><%= t('জন্ম তারিখ (১৮+ আবশ্যক) *', 'Date of Birth (18+ required) *') %></label>
+            <input id="bloFormDob" type="date" name="dob" class="input mono" required>
+            <span id="bloDobAgeHint" style="font-size:12px;font-weight:600;"></span>
+          </div>
+          <div class="form-field">
+            <label for="f6-mobile"><%= t('১০-অঙ্কের মোবাইল নম্বর *', '10-Digit Mobile *') %></label>
+            <input id="f6-mobile" type="tel" name="mobile" class="input mono" required placeholder="9830123456">
+          </div>
+          <div class="form-field">
+            <label for="f6-aadhaar"><%= t('১২-অঙ্কের আধার নম্বর *', '12-Digit Aadhaar *') %></label>
+            <input id="f6-aadhaar" type="text" name="aadhaar" class="input mono" required placeholder="451288901234">
+          </div>
+          <div class="form-field">
+            <label for="f6-ac"><%= t('বিধানসভা কেন্দ্র *', 'Assembly Constituency *') %></label>
+            <select id="f6-ac" name="constituency" class="input" required>
+              <% constituencies.forEach(function(ac) { %>
+                <option value="<%= ac %>" <%= prefill.constituency === ac ? 'selected' : '' %>><%= ac %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f6-reltype"><%= t('সম্পর্কের ধরন *', 'Relative Type *') %></label>
+            <select id="f6-reltype" name="relative_type" class="input">
+              <option value="Father"><%= t('পিতা (Father)', 'Father') %></option>
+              <option value="Mother"><%= t('মাতা (Mother)', 'Mother') %></option>
+              <option value="Husband"><%= t('স্বামী (Husband)', 'Husband') %></option>
+              <option value="Guardian"><%= t('অভিভাবক (Guardian)', 'Guardian') %></option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f6-relname"><%= t('অভিভাবকের নাম *', 'Relative Name *') %></label>
+            <input id="f6-relname" type="text" name="relative_name" class="input" required placeholder="e.g. Subrata Chatterjee">
+          </div>
+          <div class="form-field">
+            <label for="f6-house"><%= t('বাড়ি / ফ্ল্যাট নম্বর *', 'House / Flat No *') %></label>
+            <input id="f6-house" type="text" name="house_no" class="input" required value="<%= prefill.house_no %>" placeholder="e.g. 14B">
+          </div>
+          <div class="form-field">
+            <label for="f6-street"><%= t('রাস্তা / পাড়া *', 'Street / Locality *') %></label>
+            <input id="f6-street" type="text" name="street" class="input" required value="<%= prefill.street %>" placeholder="e.g. Bidhan Sarani">
+          </div>
+          <div class="form-field">
+            <label for="f6-city"><%= t('শহর / গ্রাম *', 'City / Town *') %></label>
+            <input id="f6-city" type="text" name="city" class="input" required value="Kolkata">
+          </div>
+          <div class="form-field">
+            <label for="f6-pin"><%= t('৬-অঙ্কের পিন কোড *', '6-Digit PIN Code *') %></label>
+            <input id="f6-pin" type="text" name="pincode" class="input mono" required pattern="\d{6}" placeholder="700004">
+          </div>
+        </div>
+
+        <label class="check-item">
+          <input type="checkbox" name="blo_preverify" checked>
+          <span><%= t('সরেজমিনে নথি যাচাই সম্পন্ন — সরাসরি BLO Approved হিসেবে ERO-তে ফরোয়ার্ড করুন', 'Spot field verification completed — mark BLO Approved and forward directly to ERO') %></span>
+        </label>
+      <% } else if (selectedFormType === 'FORM_6A') { %>
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="f6a-fname"><%= t('আবেদনকারীর প্রথম নাম *', 'Applicant First Name *') %></label>
+            <input id="f6a-fname" type="text" name="firstname" class="input" required placeholder="e.g. Sayantan">
+          </div>
+          <div class="form-field">
+            <label for="f6a-lname"><%= t('পদবি *', 'Last Name *') %></label>
+            <input id="f6a-lname" type="text" name="lastname" class="input" required placeholder="e.g. Basu">
+          </div>
+          <div class="form-field">
+            <label for="bloFormDob"><%= t('জন্ম তারিখ (১৮+ আবশ্যক) *', 'Date of Birth (18+ required) *') %></label>
+            <input id="bloFormDob" type="date" name="dob" class="input mono" required>
+            <span id="bloDobAgeHint" style="font-size:12px;font-weight:600;"></span>
+          </div>
+          <div class="form-field">
+            <label for="f6a-pass"><%= t('ভারতীয় পাসপোর্ট নম্বর *', 'Indian Passport Number *') %></label>
+            <input id="f6a-pass" type="text" name="passport_no" class="input mono" required placeholder="e.g. Z5829104">
+          </div>
+          <div class="form-field full">
+            <label for="f6a-ac"><%= t('পাসপোর্টে উল্লেখিত বিধানসভা কেন্দ্র *', 'Constituency (as per Passport address) *') %></label>
+            <select id="f6a-ac" name="constituency" class="input" required>
+              <% constituencies.forEach(function(ac) { %>
+                <option value="<%= ac %>"><%= ac %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+      <% } else if (selectedFormType === 'FORM_6B') { %>
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="f6b-epic"><%= t('ভোটারের EPIC নম্বর *', 'Elector EPIC Number *') %></label>
+            <input id="f6b-epic" type="text" name="epic_no" list="blo-epic-list" class="input mono" required placeholder="WB/16/166/112045">
+          </div>
+          <div class="form-field">
+            <label for="f6b-aadhaar"><%= t('১২-অঙ্কের আধার নম্বর *', '12-Digit Aadhaar Number *') %></label>
+            <input id="f6b-aadhaar" type="text" name="aadhaar" class="input mono" required placeholder="4512 8890 1234">
+          </div>
+        </div>
+      <% } else if (selectedFormType === 'FORM_7') { %>
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="f7-epic"><%= t('ভোটারের EPIC নম্বর *', 'Elector EPIC Number *') %></label>
+            <input id="f7-epic" type="text" name="epic_no" list="blo-epic-list" class="input mono" required placeholder="WB/17/171/640219">
+          </div>
+          <div class="form-field">
+            <label for="f7-reason"><%= t('নাম বাদ / আপত্তির কারণ *', 'Reason for Deletion / Objection *') %></label>
+            <input id="f7-reason" type="text" name="reason_or_detail" class="input" required placeholder="<%= t('যেমন: স্থায়ীভাবে স্থানান্তরিত / মৃত / দ্বৈত এন্ট্রি', 'e.g. Permanently shifted / Expired / Duplicate entry') %>">
+          </div>
+        </div>
+      <% } else { %>
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="f8-epic"><%= t('ভোটারের EPIC নম্বর *', 'Elector EPIC Number *') %></label>
+            <input id="f8-epic" type="text" name="epic_no" list="blo-epic-list" class="input mono" required placeholder="WB/16/166/559102">
+          </div>
+          <div class="form-field">
+            <label for="f8-detail"><%= t('সংশোধন বা স্থানান্তরের বিবরণ *', 'Correction / Shifting Details *') %></label>
+            <input id="f8-detail" type="text" name="reason_or_detail" class="input" required placeholder="<%= t('যেমন: ঠিকানা পরিবর্তন বা নামের বানান সংশোধন', 'e.g. Address correction, mobile update, or PwD marking') %>">
+          </div>
+        </div>
+      <% } %>
+
+      <datalist id="blo-epic-list">
+        <% allVoters.forEach(function(v) { %>
+          <option value="<%= v.voters_id %>"><%= v.firstname %> <%= v.lastname %> (<%= v.constituency %>)</option>
+        <% }); %>
+      </datalist>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px;border-top:1px solid #e2e8f0;">
+        <a href="/blo/dashboard?tab=overview" class="btn btn-outline"><%= t('বাতিল', 'Cancel') %></a>
+        <button type="submit" class="btn btn-navy"><%= t('আবেদন জমা দিন', 'Submit Application') %></button>
+      </div>
+    </form>
+  </div>
+</section>

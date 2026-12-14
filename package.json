@@ -8,7 +8,7 @@
     "build": "tsc --noEmit",
     "start": "tsx server.ts",
     "lint": "eslint server.ts src",
-    "test": "tsx --test src/voting.test.ts"
+    "test": "tsx --test src/bloLogic.test.ts src/securityShield.test.ts src/voting.test.ts"
   },
   "dependencies": {
     "@types/multer": "^2.3.0",

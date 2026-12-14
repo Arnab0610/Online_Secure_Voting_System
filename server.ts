@@ -46,7 +46,32 @@ import {
   isValidEmailAddress,
   normalizeMobileNumber,
 } from './src/notifications';
-import type { AdminRole, AdminUser, ElectionStatus, Voter } from './src/types';
+import {
+  type BloQuickFormType,
+  buildBloCsv,
+  buildUnifiedPendingTasks,
+  calculateAgeFromDob,
+  computeBloDashboardStats,
+  filterBloElectors,
+  groupVotersIntoHouseholds,
+  normalizeHouseKey,
+  validateBloQuickForm,
+} from './src/bloLogic';
+import {
+  SlidingWindowRateLimiter,
+  buildSecurityHeaders,
+  buildShieldMeta,
+  injectSecurityShieldIntoHtml,
+  validateViolationReport,
+} from './src/securityShield';
+import type {
+  AdminRole,
+  AdminUser,
+  ElectionStatus,
+  RollStatus,
+  Voter,
+  VoterServiceRequest,
+} from './src/types';
 
 interface PendingOtpSession {
   voterId: number;
@@ -189,9 +214,26 @@ function resolveAssetUrl(fileVal: string | undefined, fallback = '/images/avatar
   return `/images/${fileVal}`;
 }
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(ROOT_DIR, 'views'));
+
+const SECURITY_HEADERS = buildSecurityHeaders();
+const authRateLimiter = new SlidingWindowRateLimiter(20, 15 * 60 * 1000);
+const violationRateLimiter = new SlidingWindowRateLimiter(30, 5 * 60 * 1000);
+
+// Apply baseline anti-capture & MIME-sniffing protection headers to all responses (including static assets)
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Content-Type-Options', SECURITY_HEADERS['X-Content-Type-Options']);
+  res.setHeader('Referrer-Policy', SECURITY_HEADERS['Referrer-Policy']);
+  res.setHeader('Permissions-Policy', SECURITY_HEADERS['Permissions-Policy']);
+  res.setHeader(
+    'X-Permitted-Cross-Domain-Policies',
+    SECURITY_HEADERS['X-Permitted-Cross-Domain-Policies']
+  );
+  next();
+});
 
 app.use(express.static(path.join(ROOT_DIR, 'public')));
 app.use('/images', express.static(path.join(ROOT_DIR, 'public', 'images')));
@@ -210,9 +252,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-// Prevent proxy/browser caching of dynamic auth/portal pages and upgrade session cookies on HTTPS
+// Prevent proxy/browser caching of dynamic auth/portal pages, enforce CSP, and upgrade session cookies on HTTPS
 app.use((req: Request, res: Response, next: NextFunction) => {
-  res.setHeader('Cache-Control', 'no-store, private');
+  for (const [headerName, headerValue] of Object.entries(SECURITY_HEADERS)) {
+    res.setHeader(headerName, headerValue);
+  }
 
   const isHttps = isBrowserHttpsRequest(req.headers, req.secure);
   if (isHttps) {
@@ -284,6 +328,146 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     });
   }
   next();
+});
+
+// Automatically inject the ECI Anti-Capture, Anti-Print & Forensic Watermark Shield into every HTML page
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origRender = res.render.bind(res);
+  res.render = ((
+    view: string,
+    optionsOrCb?: object | ((err: Error, html: string) => void),
+    cb?: (err: Error, html: string) => void
+  ) => {
+    const hasCallback = typeof optionsOrCb === 'function' || typeof cb === 'function';
+    const userCallback =
+      typeof optionsOrCb === 'function' ? optionsOrCb : typeof cb === 'function' ? cb : undefined;
+    const renderOpts = typeof optionsOrCb === 'object' && optionsOrCb !== null ? optionsOrCb : {};
+
+    const resolveActor = (): { role: 'admin' | 'blo' | 'voter' | 'guest'; actorLabel?: string } => {
+      if (req.session.adminId) {
+        const adm = db.admins.find((a) => a.id === req.session.adminId);
+        return { role: 'admin', actorLabel: adm?.username || 'ADMIN' };
+      }
+      if (req.session.bloId) {
+        const blo = db.admins.find((a) => a.id === req.session.bloId);
+        return { role: 'blo', actorLabel: blo?.username || 'BLO' };
+      }
+      if (req.session.voterId || req.session.voterProfileId) {
+        const vid = req.session.voterId || req.session.voterProfileId;
+        const voter = db.voters.find((v) => v.id === vid);
+        return { role: 'voter', actorLabel: voter?.voters_id || 'VOTER' };
+      }
+      return { role: 'guest' };
+    };
+
+    const done = (err: Error | null, html?: string) => {
+      if (err) {
+        if (hasCallback && userCallback) {
+          userCallback(err, '');
+          return;
+        }
+        next(err);
+        return;
+      }
+
+      const actor = resolveActor();
+      const meta = buildShieldMeta({
+        sessionId: req.sessionID || 'anon',
+        role: actor.role,
+        actorLabel: actor.actorLabel,
+        lang: res.locals.lang === 'en' ? 'en' : 'bn',
+        path: req.path || '/',
+        secret: SESSION_SECRET,
+      });
+      const protectedHtml = injectSecurityShieldIntoHtml(html || '', meta);
+
+      if (hasCallback && userCallback) {
+        userCallback(null as unknown as Error, protectedHtml);
+        return;
+      }
+      res.send(protectedHtml);
+    };
+
+    origRender(view, renderOpts, done);
+  }) as typeof res.render;
+
+  next();
+});
+
+// Brute-force sliding-window rate limiter for authentication & OTP endpoints
+const PROTECTED_AUTH_POST_PATHS = new Set([
+  '/voter/login',
+  '/voter/verify-otp',
+  '/voter/services/login',
+  '/admin/login',
+  '/blo/login',
+]);
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.method.toUpperCase() === 'POST' && PROTECTED_AUTH_POST_PATHS.has(req.path)) {
+    const ip = getClientIp(req);
+    const verdict = authRateLimiter.check(`${ip}:${req.path}`);
+    if (!verdict.allowed) {
+      res.setHeader('Retry-After', String(verdict.retryAfterSec));
+      logSecurityEvent(
+        db,
+        0,
+        'security',
+        `Rate limit triggered on ${req.path} (retry in ${verdict.retryAfterSec}s)`,
+        ip
+      );
+      req.session.flashError =
+        res.locals.lang === 'en'
+          ? `Too many authentication attempts. Please wait ${verdict.retryAfterSec} seconds and try again.`
+          : `অতিরিক্ত লগইন চেষ্টা করা হয়েছে। নিরাপত্তার কারণে ${verdict.retryAfterSec} সেকেন্ড পর আবার চেষ্টা করুন।`;
+      saveSessionAndRedirect(req, res, req.path === '/voter/verify-otp' ? '/voter/login' : req.path);
+      return;
+    }
+  }
+  next();
+});
+
+// Authenticated/same-origin client anti-capture security violation reporting endpoint
+app.post('/security/report-violation', (req: Request, res: Response) => {
+  if (req.headers['x-requested-with'] !== 'ECI-Shield') {
+    res.status(403).end();
+    return;
+  }
+
+  const ip = getClientIp(req);
+  const quota = violationRateLimiter.check(ip);
+  if (!quota.allowed) {
+    res.status(429).end();
+    return;
+  }
+
+  const report = validateViolationReport(req.body);
+  if (!report) {
+    res.status(400).end();
+    return;
+  }
+
+  let actorId = 0;
+  let actorRole = 'guest';
+  if (req.session.adminId) {
+    actorId = req.session.adminId;
+    actorRole = 'admin';
+  } else if (req.session.bloId) {
+    actorId = req.session.bloId;
+    actorRole = 'blo';
+  } else if (req.session.voterId || req.session.voterProfileId) {
+    actorId = req.session.voterId || req.session.voterProfileId || 0;
+    actorRole = 'voter';
+  }
+
+  logSecurityEvent(
+    db,
+    actorId,
+    actorRole,
+    `[Anti-Capture Shield] Blocked ${report.type} on ${report.pagePath} (${report.detail})`,
+    ip
+  );
+  res.status(204).end();
 });
 
 app.get('/set-lang/:lang', (req: Request, res: Response) => {
@@ -2188,18 +2372,118 @@ app.post('/blo/login', (req: Request, res: Response) => {
   saveSessionAndRedirect(req, res, '/blo/dashboard');
 });
 
-app.get('/blo/dashboard', requireBlo, (_req: Request, res: Response) => {
-  const pendingBlo = db.voterApplications.filter((a) => a.status === 'PENDING_BLO').length;
-  const forwardedToEro = db.voterApplications.filter((a) => a.status === 'BLO_APPROVED').length;
-  const enrolledCount = db.voterApplications.filter((a) => a.status === 'ERO_APPROVED').length;
+const ALLOWED_BLO_TABS = new Set([
+  'overview',
+  'checklist',
+  'roll',
+  'forms',
+  'h2h',
+  'facilities',
+  'requests',
+  'reports',
+]);
+
+function normalizeBloTab(raw: unknown): string {
+  const val = asString(raw).toLowerCase();
+  return ALLOWED_BLO_TABS.has(val) ? val : 'overview';
+}
+
+app.get('/blo/dashboard', requireBlo, (req: Request, res: Response) => {
+  const activeTab = normalizeBloTab(req.query.tab);
+  const stats = computeBloDashboardStats(db);
+  const constituencies = getDistinctConstituencies(db);
+
+  const rollFilters = {
+    q: asString(req.query.q),
+    gender: asString(req.query.gender) || 'all',
+    constituency: asString(req.query.constituency) || 'all',
+    aadhaar: asString(req.query.aadhaar) || 'all',
+    rollStatus: asString(req.query.rollStatus) || 'ALL',
+  };
+  const filteredVoters = filterBloElectors(db.voters, rollFilters);
+
+  const formFilter = asString(req.query.formFilter) || 'ALL';
+  const households = groupVotersIntoHouseholds(db.voters, db.bloHouseholds);
+  const unifiedTasks = buildUnifiedPendingTasks(
+    db.voterApplications,
+    db.voterServiceRequests,
+    db.voters
+  );
+  const voterById = new Map<number, Voter>();
+  for (const v of db.voters) voterById.set(v.id, v);
+
+  const formServiceRequests = db.voterServiceRequests
+    .filter((sr) => sr.request_type !== 'BLO_CALL_REQUEST' && sr.request_type !== 'NGRS_COMPLAINT')
+    .filter((sr) => {
+      if (formFilter === 'FORM_6A') return sr.request_type === 'FORM_6A_NRI';
+      if (formFilter === 'FORM_6B') return sr.request_type === 'FORM_6B_AADHAAR_BIOMETRIC';
+      if (formFilter === 'FORM_7') return sr.request_type === 'FORM_7_DELETION';
+      if (formFilter === 'FORM_8')
+        return sr.request_type === 'FORM_8_PROFILE' || sr.request_type === 'FORM_8_DOCUMENTS';
+      return true;
+    })
+    .map((sr) => ({
+      ...sr,
+      voter: voterById.get(sr.voter_id) || null,
+    }));
+
+  const citizenRequests = db.voterServiceRequests
+    .filter((sr) => sr.request_type === 'BLO_CALL_REQUEST' || sr.request_type === 'NGRS_COMPLAINT')
+    .map((sr) => ({
+      ...sr,
+      voter: voterById.get(sr.voter_id) || null,
+    }));
+
+  const bloAuditLogs = db.auditLogs.filter((l) => l.user_role === 'blo').slice(0, 15);
+  const selectedFormType = (['FORM_6', 'FORM_6A', 'FORM_6B', 'FORM_7', 'FORM_8'].includes(
+    asString(req.query.formType).toUpperCase()
+  )
+    ? asString(req.query.formType).toUpperCase()
+    : 'FORM_6') as BloQuickFormType;
+
+  const selectedFacilityId = asInt(req.query.boothId) || db.bloFacilities[0]?.id || 1;
+  const activeFacility =
+    db.bloFacilities.find((f) => f.id === selectedFacilityId) || db.bloFacilities[0] || null;
+
+  const statusOrder: Record<string, number> = {
+    PENDING_BLO: 0,
+    BLO_APPROVED: 1,
+    ERO_APPROVED: 2,
+    BLO_REJECTED: 3,
+    ERO_REJECTED: 4,
+  };
+  const sortedApplications = [...db.voterApplications].sort((a, b) => {
+    const diff = (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9);
+    if (diff !== 0) return diff;
+    return Date.parse(b.created_at) - Date.parse(a.created_at);
+  });
 
   res.render('blo/dashboard', {
-    applications: db.voterApplications,
+    activeTab,
+    applications: sortedApplications,
+    filteredVoters,
+    allVoters: db.voters,
+    rollFilters,
+    formFilter,
+    constituencies,
+    households,
+    unifiedTasks,
+    formServiceRequests,
+    citizenRequests,
+    facilities: db.bloFacilities,
+    activeFacility,
+    bloAuditLogs,
+    selectedFormType,
+    prefill: {
+      house_no: asString(req.query.prefillHouse),
+      street: asString(req.query.prefillStreet),
+      constituency: asString(req.query.prefillAC),
+    },
+    calculateAge: (dob?: string) => calculateAgeFromDob(dob),
+    maskAadhaar: (raw?: string) => maskAadhaarNumber(raw),
     stats: {
+      ...stats,
       total: db.voterApplications.length,
-      pendingBlo,
-      forwardedToEro,
-      enrolledCount,
     },
   });
 });
@@ -2208,7 +2492,18 @@ app.post('/blo/kyc-action', requireBlo, async (req: Request, res: Response) => {
   const blo = getBloFromSession(req)!;
   const appId = asInt(req.body.id);
   const action = asString(req.body.action) === 'reject' ? 'reject' : 'approve';
+  const returnTab = normalizeBloTab(req.body.return_tab || 'checklist');
+  const bloRemarks = asString(req.body.blo_remarks).slice(0, 400);
+  const bloGps = asString(req.body.blo_gps).slice(0, 80);
+  const checklistOk =
+    req.body.chk_address === 'on' && req.body.chk_age === 'on' && req.body.chk_docs === 'on';
+
   const targetApp = db.voterApplications.find((a) => a.id === appId);
+  if (targetApp) {
+    if (bloRemarks) targetApp.blo_remarks = bloRemarks;
+    if (bloGps) targetApp.blo_gps = bloGps;
+    if (checklistOk) targetApp.blo_checklist_verified = true;
+  }
 
   // Strictly enforce Stage 1 (BLO) on the server regardless of client input
   const result = advanceKycApplication(db, appId, 'BLO', action, blo);
@@ -2219,8 +2514,14 @@ app.post('/blo/kyc-action', requireBlo, async (req: Request, res: Response) => {
         mobile: targetApp.mobile || targetApp.phone,
         email: targetApp.email,
         eventType: action === 'approve' ? 'KYC_BLO_APPROVED' : 'KYC_BLO_REJECTED',
-        subjectEn: action === 'approve' ? 'Form 6 Verified by BLO — Forwarded to ERO' : 'Form 6 Application Update from BLO',
-        subjectBn: action === 'approve' ? 'ফর্ম ৬ — বিএলও যাচাই সম্পন্ন, ইআরও-তে প্রেরিত' : 'ফর্ম ৬ আবেদন সংক্রান্ত বিএলও আপডেট',
+        subjectEn:
+          action === 'approve'
+            ? 'Form 6 Verified by BLO — Forwarded to ERO'
+            : 'Form 6 Application Update from BLO',
+        subjectBn:
+          action === 'approve'
+            ? 'ফর্ম ৬ — বিএলও যাচাই সম্পন্ন, ইআরও-তে প্রেরিত'
+            : 'ফর্ম ৬ আবেদন সংক্রান্ত বিএলও আপডেট',
         messageEn:
           action === 'approve'
             ? `Dear ${targetApp.firstname}, your Form 6 (${targetApp.ref_no}) has passed Stage-1 BLO verification and is now forwarded to the ERO for final EPIC generation.`
@@ -2238,7 +2539,544 @@ app.post('/blo/kyc-action', requireBlo, async (req: Request, res: Response) => {
   } else {
     req.session.flashError = result.message;
   }
-  saveSessionAndRedirect(req, res, '/blo/dashboard');
+  saveSessionAndRedirect(req, res, `/blo/dashboard?tab=${encodeURIComponent(returnTab)}`);
+});
+
+app.post('/blo/service-action', requireBlo, async (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const reqId = asInt(req.body.id);
+  const nextStatusRaw = asString(req.body.status).toUpperCase();
+  const returnTab = normalizeBloTab(req.body.return_tab || 'checklist');
+  const remarks = asString(req.body.blo_remarks).slice(0, 300);
+
+  const allowedStatuses: VoterServiceRequest['status'][] = ['IN_REVIEW', 'VERIFIED', 'COMPLETED'];
+  if (!allowedStatuses.includes(nextStatusRaw as VoterServiceRequest['status'])) {
+    req.session.flashError = res.locals.t('অবৈধ স্ট্যাটাস নির্বাচন করা হয়েছে।', 'Invalid status selected.');
+    saveSessionAndRedirect(req, res, `/blo/dashboard?tab=${encodeURIComponent(returnTab)}`);
+    return;
+  }
+
+  const target = db.voterServiceRequests.find((sr) => sr.id === reqId);
+  if (!target) {
+    req.session.flashError = res.locals.t('অনুরোধটি খুঁজে পাওয়া যায়নি।', 'Service request not found.');
+    saveSessionAndRedirect(req, res, `/blo/dashboard?tab=${encodeURIComponent(returnTab)}`);
+    return;
+  }
+
+  target.status = nextStatusRaw as VoterServiceRequest['status'];
+  if (remarks) target.blo_remarks = remarks;
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO updated ${target.request_type} (${target.ref_no}) to ${target.status}${remarks ? ` — ${remarks}` : ''}`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+
+  const voter = db.voters.find((v) => v.id === target.voter_id || v.voters_id === target.voters_id);
+  if (voter) {
+    await dispatchLiveEventNotification(db, {
+      voterId: voter.id,
+      votersId: voter.voters_id,
+      mobile: voter.phone,
+      email: voter.email,
+      eventType: target.request_type,
+      subjectEn: `BLO Update on ${target.ref_no}: ${target.status}`,
+      subjectBn: `${target.ref_no} — বিএলও আপডেট (${target.status})`,
+      messageEn: `Dear ${voter.firstname}, your request ${target.ref_no} has been marked ${target.status} by your Booth Level Officer.${remarks ? ` Remarks: ${remarks}` : ''}`,
+      messageBn: `প্রিয় ${voter.firstname}, আপনার অনুরোধ ${target.ref_no} বিএলও কর্তৃক ${target.status} হিসেবে আপডেট করা হয়েছে।`,
+      refNo: target.ref_no,
+      lang: res.locals.lang === 'en' ? 'en' : 'bn',
+    });
+  }
+
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `অনুরোধ ${target.ref_no} সফলভাবে ${target.status} হিসেবে আপডেট হয়েছে।`,
+    `Request ${target.ref_no} updated to ${target.status}.`
+  );
+  saveSessionAndRedirect(req, res, `/blo/dashboard?tab=${encodeURIComponent(returnTab)}`);
+});
+
+app.post('/blo/link-aadhaar', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const voterId = asInt(req.body.voter_id);
+  const aadhaarDigits = normalizeAadhaarDigits(asString(req.body.aadhaar_number));
+
+  const voter = db.voters.find((v) => v.id === voterId);
+  if (!voter) {
+    req.session.flashError = res.locals.t('ভোটার খুঁজে পাওয়া যায়নি।', 'Voter record not found.');
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+    return;
+  }
+  if (aadhaarDigits.length !== 12) {
+    req.session.flashError = res.locals.t(
+      'Form 6B আধার লিঙ্ক করার জন্য সঠিক ১২-অঙ্কের আধার নম্বর দিন।',
+      'Please enter a valid 12-digit Aadhaar number for Form 6B seeding.'
+    );
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+    return;
+  }
+
+  voter.aadhaar_number = aadhaarDigits;
+  voter.aadhaar_last4 = aadhaarDigits.slice(-4);
+  voter.biometric_lock_enabled = true;
+  voter.updated_at = new Date().toISOString();
+
+  const refNo = `ECI-6B-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+  db.voterServiceRequests.unshift({
+    id: nextIdFor(db, 'voterServiceRequests'),
+    ref_no: refNo,
+    voter_id: voter.id,
+    voters_id: voter.voters_id,
+    request_type: 'FORM_6B_AADHAAR_BIOMETRIC',
+    summary: `BLO Form 6B Aadhaar seeding verified (${maskAadhaarNumber(aadhaarDigits)})`,
+    status: 'VERIFIED',
+    blo_remarks: `Seeded by BLO ${blo.username}`,
+    created_at: new Date().toISOString(),
+  });
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO linked Aadhaar (Form 6B) for voter ${voter.voters_id} (${refNo})`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `${voter.firstname} ${voter.lastname} (${voter.voters_id})-এর আধার সফলভাবে যুক্ত হয়েছে (${refNo})।`,
+    `Aadhaar linked via Form 6B for ${voter.firstname} ${voter.lastname} (${refNo}).`
+  );
+  saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+});
+
+app.post('/blo/mark-asd', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const voterId = asInt(req.body.voter_id);
+  const nextRollStatus = asString(req.body.roll_status).toUpperCase() as RollStatus;
+  const isPwd = req.body.is_pwd === 'on' || req.body.is_pwd === '1';
+  const remark = asString(req.body.remark).slice(0, 240);
+
+  const allowedRollStatuses: RollStatus[] = ['ACTIVE', 'ABSENT', 'SHIFTED', 'EXPIRED'];
+  if (!allowedRollStatuses.includes(nextRollStatus)) {
+    req.session.flashError = res.locals.t('অবৈধ ভোটার স্ট্যাটাস।', 'Invalid elector roll status.');
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+    return;
+  }
+
+  const voter = db.voters.find((v) => v.id === voterId);
+  if (!voter) {
+    req.session.flashError = res.locals.t('ভোটার খুঁজে পাওয়া যায়নি।', 'Voter record not found.');
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+    return;
+  }
+
+  voter.roll_status = nextRollStatus;
+  voter.is_pwd = isPwd;
+  voter.updated_at = new Date().toISOString();
+
+  if (nextRollStatus !== 'ACTIVE') {
+    const refNo = `ECI-F7-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+    db.voterServiceRequests.unshift({
+      id: nextIdFor(db, 'voterServiceRequests'),
+      ref_no: refNo,
+      voter_id: voter.id,
+      voters_id: voter.voters_id,
+      request_type: 'FORM_7_DELETION',
+      summary: `BLO ASD Field Tag: Marked ${nextRollStatus}${remark ? ` — ${remark}` : ''}`,
+      status: 'VERIFIED',
+      blo_remarks: remark || `Tagged ${nextRollStatus} during BLO field roll audit`,
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO updated elector ${voter.voters_id} roll status to ${nextRollStatus} (PwD=${isPwd})`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `${voter.firstname} ${voter.lastname}-এর রোল স্ট্যাটাস ${nextRollStatus} হিসেবে সংরক্ষিত হয়েছে।`,
+    `Elector ${voter.firstname} ${voter.lastname} roll status updated to ${nextRollStatus}.`
+  );
+  saveSessionAndRedirect(req, res, '/blo/dashboard?tab=roll');
+});
+
+app.post('/blo/submit-form', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const lang: AppLang = res.locals.lang === 'en' ? 'en' : 'bn';
+  const formType = asString(req.body.form_type).toUpperCase() as BloQuickFormType;
+
+  const validation = validateBloQuickForm(
+    {
+      form_type: formType,
+      firstname: asString(req.body.firstname),
+      lastname: asString(req.body.lastname),
+      firstname_bn: asString(req.body.firstname_bn),
+      lastname_bn: asString(req.body.lastname_bn),
+      dob: asString(req.body.dob),
+      gender: asString(req.body.gender),
+      mobile: asString(req.body.mobile),
+      email: asString(req.body.email),
+      aadhaar: asString(req.body.aadhaar),
+      relative_type: asString(req.body.relative_type),
+      relative_name: asString(req.body.relative_name),
+      constituency: asString(req.body.constituency),
+      house_no: asString(req.body.house_no),
+      street: asString(req.body.street),
+      city: asString(req.body.city),
+      post_office: asString(req.body.post_office),
+      pincode: asString(req.body.pincode),
+      epic_no: asString(req.body.epic_no),
+      passport_no: asString(req.body.passport_no),
+      reason_or_detail: asString(req.body.reason_or_detail),
+    },
+    lang
+  );
+
+  if (!validation.ok) {
+    req.session.flashError = validation.message;
+    saveSessionAndRedirect(req, res, `/blo/dashboard?tab=forms&formType=${encodeURIComponent(formType)}`);
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
+
+  if (formType === 'FORM_6') {
+    const refNo = `ECI-F6-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+    const aadhaarDigits = normalizeAadhaarDigits(asString(req.body.aadhaar));
+    const gender = asString(req.body.gender) || 'Male';
+    const preVerified = req.body.blo_preverify === 'on';
+    const newAppId = nextIdFor(db, 'voterApplications');
+    db.voterApplications.unshift({
+      id: newAppId,
+      ref_no: refNo,
+      voters_id: 'PENDING',
+      firstname: asString(req.body.firstname),
+      lastname: asString(req.body.lastname),
+      firstname_bn: asString(req.body.firstname_bn),
+      lastname_bn: asString(req.body.lastname_bn),
+      dob: asString(req.body.dob),
+      mobile: asString(req.body.mobile),
+      phone: asString(req.body.mobile),
+      email: asString(req.body.email) || 'citizen@eci.local',
+      nid_number: `AADHAAR-${aadhaarDigits.slice(0, 4)}-${aadhaarDigits.slice(4, 8)}-${aadhaarDigits.slice(8, 12)}`,
+      gender,
+      relative_type: asString(req.body.relative_type) || 'Father',
+      relative_name: asString(req.body.relative_name),
+      constituency: asString(req.body.constituency) || 'Kolkata North (AC-166)',
+      state: 'West Bengal',
+      district: asString(req.body.city) || 'Kolkata',
+      house_no: asString(req.body.house_no),
+      street: asString(req.body.street),
+      city: asString(req.body.city) || 'Kolkata',
+      post_office: asString(req.body.post_office) || 'Head PO',
+      pincode: asString(req.body.pincode),
+      photo: gender.toLowerCase() === 'female' ? 'avatar-woman.svg' : 'avatar-man.svg',
+      dob_doc_type: 'Birth Certificate',
+      dob_doc_ref: `BLO-DOB-${newAppId}`,
+      dob_doc_file: 'doc-birth.svg',
+      address_doc_type: 'Aadhaar Card',
+      address_doc_ref: maskAadhaarNumber(aadhaarDigits),
+      address_doc_file: 'doc-address.svg',
+      blo_remarks: preVerified
+        ? `Submitted & field-verified on spot by BLO ${blo.username}`
+        : `Submitted via BLO App by ${blo.username}`,
+      blo_checklist_verified: preVerified,
+      status: preVerified ? 'BLO_APPROVED' : 'PENDING_BLO',
+      is_verified: false,
+      created_at: nowIso,
+    });
+
+    logSecurityEvent(
+      db,
+      blo.id,
+      blo.role,
+      `BLO filed Form 6 (${refNo}) on behalf of ${asString(req.body.firstname)} ${asString(req.body.lastname)}`,
+      getClientIp(req),
+      req.headers['user-agent'] || 'BLO-Portal'
+    );
+    saveDatabase();
+    req.session.flashSuccess = res.locals.t(
+      `Form 6 সফলভাবে জমা হয়েছে (Ref: ${refNo})।`,
+      `Form 6 submitted successfully on behalf of citizen (Ref: ${refNo}).`
+    );
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=checklist');
+    return;
+  }
+
+  const epicInput = asString(req.body.epic_no).toUpperCase();
+  const matchedVoter = epicInput
+    ? db.voters.find((v) => v.voters_id.toUpperCase() === epicInput)
+    : undefined;
+
+  let reqType: VoterServiceRequest['request_type'] = 'FORM_8_PROFILE';
+  let refPrefix = 'ECI-F8';
+  let summary = '';
+
+  if (formType === 'FORM_6A') {
+    reqType = 'FORM_6A_NRI';
+    refPrefix = 'ECI-6A';
+    summary = `BLO Form 6A (NRI): ${asString(req.body.firstname)} ${asString(req.body.lastname)} · Passport ${asString(req.body.passport_no)} · ${asString(req.body.constituency)}`;
+  } else if (formType === 'FORM_6B') {
+    reqType = 'FORM_6B_AADHAAR_BIOMETRIC';
+    refPrefix = 'ECI-6B';
+    const digits = normalizeAadhaarDigits(asString(req.body.aadhaar));
+    summary = `BLO Form 6B Aadhaar seeding (${maskAadhaarNumber(digits)}) for ${epicInput}`;
+    if (matchedVoter) {
+      matchedVoter.aadhaar_number = digits;
+      matchedVoter.aadhaar_last4 = digits.slice(-4);
+      matchedVoter.biometric_lock_enabled = true;
+      matchedVoter.updated_at = nowIso;
+    }
+  } else if (formType === 'FORM_7') {
+    reqType = 'FORM_7_DELETION';
+    refPrefix = 'ECI-F7';
+    summary = `BLO Form 7 Deletion/Objection (${epicInput}): ${asString(req.body.reason_or_detail)}`;
+  } else {
+    reqType = 'FORM_8_PROFILE';
+    refPrefix = 'ECI-F8';
+    summary = `BLO Form 8 Correction/Shifting (${epicInput}): ${asString(req.body.reason_or_detail)}`;
+  }
+
+  const refNo = `${refPrefix}-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+  db.voterServiceRequests.unshift({
+    id: nextIdFor(db, 'voterServiceRequests'),
+    ref_no: refNo,
+    voter_id: matchedVoter?.id ?? 0,
+    voters_id: matchedVoter?.voters_id ?? (epicInput || 'NRI-APPLICANT'),
+    request_type: reqType,
+    summary,
+    status: formType === 'FORM_6B' && matchedVoter ? 'VERIFIED' : 'SUBMITTED',
+    blo_remarks: `Filed via BLO App (${blo.username})`,
+    created_at: nowIso,
+  });
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO submitted ${formType} (${refNo})`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `${formType.replace('_', ' ')} সফলভাবে জমা হয়েছে (Ref: ${refNo})।`,
+    `${formType.replace('_', ' ')} submitted successfully (Ref: ${refNo}).`
+  );
+  saveSessionAndRedirect(req, res, '/blo/dashboard?tab=checklist');
+});
+
+app.post('/blo/h2h-verify', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const houseNo = asString(req.body.house_no);
+  const street = asString(req.body.street);
+  const constituency = asString(req.body.constituency);
+  const houseKey = asString(req.body.house_key) || normalizeHouseKey(constituency, houseNo, street);
+  const verified = asString(req.body.verified) !== '0';
+  const gps = asString(req.body.gps).slice(0, 80);
+  const remarks = asString(req.body.remarks).slice(0, 300);
+
+  if (!houseKey || !houseNo) {
+    req.session.flashError = res.locals.t('বাড়ির তথ্য সঠিক নয়।', 'Invalid household details.');
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=h2h');
+    return;
+  }
+
+  const existing = db.bloHouseholds.find((h) => h.house_key === houseKey);
+  const nowIso = new Date().toISOString();
+  if (existing) {
+    existing.verified = verified;
+    existing.verified_by = verified ? blo.username : undefined;
+    existing.verified_at = verified ? nowIso : undefined;
+    if (gps) existing.gps = gps;
+    if (remarks) existing.remarks = remarks;
+  } else {
+    db.bloHouseholds.push({
+      house_key: houseKey,
+      house_no: houseNo,
+      street,
+      constituency,
+      verified,
+      verified_by: verified ? blo.username : undefined,
+      verified_at: verified ? nowIso : undefined,
+      gps: gps || undefined,
+      remarks: remarks || undefined,
+    });
+  }
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO H2H Survey: House ${houseNo}, ${street} marked ${verified ? 'VERIFIED' : 'PENDING'}`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `বাড়ি নং ${houseNo} (${street})-এর H2H সার্ভে আপডেট হয়েছে।`,
+    `House No. ${houseNo} (${street}) H2H survey status updated.`
+  );
+  saveSessionAndRedirect(req, res, '/blo/dashboard?tab=h2h');
+});
+
+app.post('/blo/facilities', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const facilityId = asInt(req.body.facility_id);
+  const fac = db.bloFacilities.find((f) => f.id === facilityId);
+  if (!fac) {
+    req.session.flashError = res.locals.t('পোলিং স্টেশন খুঁজে পাওয়া যায়নি।', 'Polling station not found.');
+    saveSessionAndRedirect(req, res, '/blo/dashboard?tab=facilities');
+    return;
+  }
+
+  const lat = asString(req.body.latitude).slice(0, 24);
+  const lng = asString(req.body.longitude).slice(0, 24);
+  if (lat && (Number.isNaN(Number(lat)) || Number(lat) < -90 || Number(lat) > 90)) {
+    req.session.flashError = res.locals.t('বৈধ অক্ষাংশ (Latitude) দিন।', 'Please provide a valid latitude (-90 to 90).');
+    saveSessionAndRedirect(req, res, `/blo/dashboard?tab=facilities&boothId=${fac.id}`);
+    return;
+  }
+  if (lng && (Number.isNaN(Number(lng)) || Number(lng) < -180 || Number(lng) > 180)) {
+    req.session.flashError = res.locals.t('বৈধ দ্রাঘিমাংশ (Longitude) দিন।', 'Please provide a valid longitude (-180 to 180).');
+    saveSessionAndRedirect(req, res, `/blo/dashboard?tab=facilities&boothId=${fac.id}`);
+    return;
+  }
+
+  fac.ramp = req.body.ramp === 'on';
+  fac.drinking_water = req.body.drinking_water === 'on';
+  fac.separate_toilets = req.body.separate_toilets === 'on';
+  fac.electricity = req.body.electricity === 'on';
+  fac.furniture = req.body.furniture === 'on';
+  fac.signage = req.body.signage === 'on';
+  fac.wheelchair = req.body.wheelchair === 'on';
+  fac.mobile_network = req.body.mobile_network === 'on';
+  if (lat) fac.latitude = lat;
+  if (lng) fac.longitude = lng;
+  fac.police_station_name = asString(req.body.police_station_name).slice(0, 120) || fac.police_station_name;
+  fac.police_distance_km = asString(req.body.police_distance_km).slice(0, 12) || fac.police_distance_km;
+  fac.hospital_name = asString(req.body.hospital_name).slice(0, 120) || fac.hospital_name;
+  fac.hospital_distance_km = asString(req.body.hospital_distance_km).slice(0, 12) || fac.hospital_distance_km;
+  fac.remarks = asString(req.body.remarks).slice(0, 400);
+  fac.updated_at = new Date().toISOString();
+  fac.updated_by = blo.username;
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO updated AMF/EMF facilities for ${fac.part_no} (${fac.polling_station})`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  saveDatabase();
+  req.session.flashSuccess = res.locals.t(
+    `${fac.part_no} (${fac.polling_station})-এর AMF/EMF তথ্য সফলভাবে সংরক্ষিত হয়েছে।`,
+    `AMF/EMF polling station checklist saved for ${fac.part_no} (${fac.polling_station}).`
+  );
+  saveSessionAndRedirect(req, res, `/blo/dashboard?tab=facilities&boothId=${fac.id}`);
+});
+
+app.get('/blo/export/:reportType', requireBlo, (req: Request, res: Response) => {
+  const blo = getBloFromSession(req)!;
+  const reportType = asString(req.params.reportType).toLowerCase();
+
+  let filename = 'eci-blo-report.csv';
+  let csv = '';
+
+  if (reportType === 'electoral-roll') {
+    filename = 'eci-blo-electoral-roll.csv';
+    csv = buildBloCsv(
+      ['EPIC No', 'Name', 'Gender', 'DOB', 'Mobile', 'Constituency', 'Part No', 'House No', 'Street', 'Aadhaar Linked', 'Roll Status', 'PwD'],
+      db.voters.map((v) => [
+        v.voters_id,
+        `${v.firstname} ${v.lastname}`,
+        v.gender || '',
+        v.dob || '',
+        v.phone,
+        v.constituency,
+        v.part_no || '',
+        v.house_no || '',
+        v.street || '',
+        v.aadhaar_last4 ? `XXXX-XXXX-${v.aadhaar_last4}` : 'Not Linked',
+        v.roll_status || 'ACTIVE',
+        v.is_pwd ? 'Yes' : 'No',
+      ])
+    );
+  } else if (reportType === 'applications') {
+    filename = 'eci-blo-form6-applications.csv';
+    csv = buildBloCsv(
+      ['Ref No', 'Applicant Name', 'Mobile', 'Constituency', 'House & Street', 'Status', 'BLO GPS', 'BLO Remarks', 'Submitted At'],
+      db.voterApplications.map((a) => [
+        a.ref_no,
+        `${a.firstname} ${a.lastname}`,
+        a.mobile,
+        a.constituency,
+        `${a.house_no}, ${a.street}`,
+        a.status,
+        a.blo_gps || '',
+        a.blo_remarks || '',
+        a.created_at,
+      ])
+    );
+  } else if (reportType === 'h2h-survey') {
+    filename = 'eci-blo-h2h-survey.csv';
+    const households = groupVotersIntoHouseholds(db.voters, db.bloHouseholds);
+    csv = buildBloCsv(
+      ['House No', 'Street', 'Constituency', 'Family Members Count', 'Members (EPIC)', 'H2H Status', 'Verified By', 'GPS', 'Remarks'],
+      households.map((h) => [
+        h.house_no,
+        h.street,
+        h.constituency,
+        h.members.length,
+        h.members.map((m) => `${m.firstname} ${m.lastname} (${m.voters_id})`).join('; '),
+        h.verified ? 'VERIFIED' : 'PENDING',
+        h.verified_by || '',
+        h.gps || '',
+        h.remarks || '',
+      ])
+    );
+  } else if (reportType === 'asd-list') {
+    filename = 'eci-blo-asd-list.csv';
+    const asd = db.voters.filter((v) => (v.roll_status || 'ACTIVE') !== 'ACTIVE');
+    csv = buildBloCsv(
+      ['EPIC No', 'Name', 'Constituency', 'House No', 'Street', 'ASD Category', 'Mobile'],
+      asd.map((v) => [
+        v.voters_id,
+        `${v.firstname} ${v.lastname}`,
+        v.constituency,
+        v.house_no || '',
+        v.street || '',
+        v.roll_status || 'ACTIVE',
+        v.phone,
+      ])
+    );
+  } else {
+    res.status(404).send('Unknown report type');
+    return;
+  }
+
+  logSecurityEvent(
+    db,
+    blo.id,
+    blo.role,
+    `BLO exported CSV report: ${filename}`,
+    getClientIp(req),
+    req.headers['user-agent'] || 'BLO-Portal'
+  );
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(csv);
 });
 
 function handleBloLogout(req: Request, res: Response): void {

@@ -12,6 +12,8 @@ export interface AdminUser {
   two_factor_secret: string | null;
 }
 
+export type RollStatus = 'ACTIVE' | 'ABSENT' | 'SHIFTED' | 'EXPIRED';
+
 export interface Voter {
   id: number;
   voters_id: string;
@@ -49,6 +51,8 @@ export interface Voter {
   address_doc_type?: string;
   address_doc_ref?: string;
   address_doc_file?: string;
+  roll_status?: RollStatus;
+  is_pwd?: boolean;
   updated_at?: string;
 }
 
@@ -98,6 +102,9 @@ export interface VoterApplication {
   address_doc_file: string;
   declaration_place?: string;
   declaration_date?: string;
+  blo_remarks?: string;
+  blo_gps?: string;
+  blo_checklist_verified?: boolean;
   status: KycStatus;
   is_verified: boolean;
   created_at: string;
@@ -118,7 +125,44 @@ export interface VoterServiceRequest {
     | 'NGRS_COMPLAINT';
   summary: string;
   status: 'COMPLETED' | 'VERIFIED' | 'SUBMITTED' | 'IN_REVIEW';
+  blo_remarks?: string;
   created_at: string;
+}
+
+export interface BloHouseholdSurvey {
+  house_key: string;
+  house_no: string;
+  street: string;
+  constituency: string;
+  verified: boolean;
+  verified_by?: string;
+  verified_at?: string;
+  gps?: string;
+  remarks?: string;
+}
+
+export interface BloBoothFacility {
+  id: number;
+  part_no: string;
+  constituency: string;
+  polling_station: string;
+  ramp: boolean;
+  drinking_water: boolean;
+  separate_toilets: boolean;
+  electricity: boolean;
+  furniture: boolean;
+  signage: boolean;
+  wheelchair: boolean;
+  mobile_network: boolean;
+  latitude: string;
+  longitude: string;
+  police_station_name: string;
+  police_distance_km: string;
+  hospital_name: string;
+  hospital_distance_km: string;
+  remarks: string;
+  updated_at: string;
+  updated_by: string;
 }
 
 export interface Position {
@@ -229,6 +273,8 @@ export interface VotingStore {
   voters: Voter[];
   voterApplications: VoterApplication[];
   voterServiceRequests: VoterServiceRequest[];
+  bloHouseholds: BloHouseholdSurvey[];
+  bloFacilities: BloBoothFacility[];
   positions: Position[];
   candidates: Candidate[];
   elections: Election[];
